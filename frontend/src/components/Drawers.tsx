@@ -22,7 +22,7 @@ function DrawerShell({ title, subtitle, onClose, children }: DrawerShellProps) {
 
   const requestClose = useCallback(() => {
     setOpen(false);
-    window.setTimeout(onClose, 240);
+    window.setTimeout(onClose, 220);
   }, [onClose]);
 
   useEffect(() => {
@@ -41,7 +41,7 @@ function DrawerShell({ title, subtitle, onClose, children }: DrawerShellProps) {
   return (
     <div
       data-open={open}
-      className="drawer-backdrop fixed inset-0 z-50 flex justify-end bg-[#14181D]/30 backdrop-blur-[1px]"
+      className="drawer-backdrop fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[2px]"
       onClick={requestClose}
     >
       <div
@@ -49,19 +49,19 @@ function DrawerShell({ title, subtitle, onClose, children }: DrawerShellProps) {
         aria-modal="true"
         aria-label={title}
         data-open={open}
-        className="drawer-panel flex h-full w-full max-w-lg flex-col border-l border-[#E3DFD5] bg-[#FFFFFF] shadow-2xl"
+        className="drawer-panel flex h-full w-full max-w-lg flex-col border-l border-white/[0.09] bg-[#101217] text-[#F5F7FA] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-[#E3DFD5] px-6 py-5">
+        <div className="flex items-start justify-between border-b border-white/[0.07] px-6 py-5">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-[#14181D]">{title}</h2>
-            {subtitle && <p className="mt-1 text-xs text-[#5C636E]">{subtitle}</p>}
+            <h2 className="text-base font-semibold tracking-[-0.02em] text-[#F5F7FA]">{title}</h2>
+            {subtitle && <p className="mt-1 text-xs text-[#8A93A2]">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={requestClose}
             aria-label="Закрыть панель"
-            className="btn-press rounded-md p-1.5 text-[#5C636E] hover:bg-[#F6F5F0] hover:text-[#14181D]"
+            className="btn-press rounded-md p-1.5 text-[#8A93A2] hover:bg-white/[0.06] hover:text-[#F5F7FA]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -76,6 +76,9 @@ export interface OperationMeta {
   date: string;
   marketplace?: "ozon" | "wb";
 }
+
+const inputCls =
+  "w-full rounded-lg border border-white/[0.1] bg-[#0B0D11] px-3 py-2 text-sm text-[#F5F7FA] placeholder:text-[#5E6676] focus:border-white/30 focus:outline-none [color-scheme:dark]";
 
 export function AddPurchaseDrawer({
   data,
@@ -128,7 +131,7 @@ export function AddPurchaseDrawer({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="flex items-start gap-2 rounded-md border border-[#F0C6BE] bg-[#FBECE8] px-3.5 py-2.5 text-sm text-[#992F1C]">
+          <div className="flex items-start gap-2 rounded-lg border border-[#F43F5E]/30 bg-[#F43F5E]/10 px-3.5 py-2.5 text-sm text-[#FDA4AF]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -136,13 +139,13 @@ export function AddPurchaseDrawer({
 
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <label className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Товар
             </label>
             <button
               type="button"
               onClick={() => setIsNewProduct((v) => !v)}
-              className="text-xs font-semibold text-[#0F6B4A] hover:underline"
+              className="text-xs font-semibold text-[#4ADE80] hover:underline"
             >
               {isNewProduct ? "Выбрать существующий" : "+ Создать новый товар"}
             </button>
@@ -154,13 +157,13 @@ export function AddPurchaseDrawer({
               placeholder="Например: Товар В"
               value={newProductName}
               onChange={(e) => setNewProductName(e.target.value)}
-              className="w-full rounded-md border border-[#D8D3C7] bg-white px-3 py-2 text-sm focus:border-[#14181D] focus:outline-none"
+              className={inputCls}
             />
           ) : (
             <select
               value={productId}
               onChange={(e) => setProductId(Number(e.target.value))}
-              className="w-full rounded-md border border-[#D8D3C7] bg-white px-3 py-2 text-sm focus:border-[#14181D] focus:outline-none"
+              className={inputCls}
             >
               {data.catalog.products.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -173,7 +176,7 @@ export function AddPurchaseDrawer({
 
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Дата
             </label>
             <input
@@ -181,11 +184,11 @@ export function AddPurchaseDrawer({
               required
               value={purchaseDate}
               onChange={(e) => setPurchaseDate(e.target.value)}
-              className="num w-full rounded-md border border-[#D8D3C7] bg-white px-2.5 py-2 text-sm focus:border-[#14181D] focus:outline-none"
+              className={`${inputCls} tnum px-2.5`}
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Кол-во, шт.
             </label>
             <input
@@ -195,11 +198,11 @@ export function AddPurchaseDrawer({
               required
               value={qty}
               onChange={(e) => setQty(e.target.value)}
-              className="num w-full rounded-md border border-[#D8D3C7] bg-white px-3 py-2 text-sm focus:border-[#14181D] focus:outline-none"
+              className={`${inputCls} tnum`}
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Цена, ₽
             </label>
             <input
@@ -209,13 +212,13 @@ export function AddPurchaseDrawer({
               required
               value={unitCost}
               onChange={(e) => setUnitCost(e.target.value)}
-              className="num w-full rounded-md border border-[#D8D3C7] bg-white px-3 py-2 text-sm focus:border-[#14181D] focus:outline-none"
+              className={`${inputCls} tnum`}
             />
           </div>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
             Комментарий (опционально)
           </label>
           <input
@@ -223,14 +226,14 @@ export function AddPurchaseDrawer({
             placeholder="Поставщик / накладная"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded-md border border-[#D8D3C7] bg-white px-3 py-2 text-sm focus:border-[#14181D] focus:outline-none"
+            className={inputCls}
           />
         </div>
 
-        <div className="rounded-md border border-[#E3DFD5] bg-[#F6F5F0] px-4 py-3">
-          <div className="flex items-center justify-between text-xs text-[#5C636E]">
+        <div className="rounded-lg border border-white/[0.07] bg-[#161921] px-4 py-3">
+          <div className="flex items-center justify-between text-xs text-[#9CA3AF]">
             <span>Стоимость партии</span>
-            <span className="num text-base font-semibold text-[#14181D]">
+            <span className="tnum text-base font-semibold text-[#F5F7FA]">
               {formatRub(totalPreview)}
             </span>
           </div>
@@ -240,14 +243,14 @@ export function AddPurchaseDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="btn-press rounded-md border border-[#D8D3C7] px-4 py-2 text-sm font-medium text-[#5C636E] hover:bg-[#F6F5F0]"
+            className="btn-press rounded-lg border border-white/[0.1] px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:bg-white/[0.05] hover:text-[#F5F7FA]"
           >
             Отмена
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="btn-press rounded-md bg-[#14181D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2A313A] disabled:opacity-50"
+            className="btn-press rounded-lg bg-[#F5F7FA] px-4 py-2 text-sm font-semibold text-[#08090C] hover:bg-white disabled:opacity-50"
           >
             {submitting ? "Пересчёт FIFO..." : "Добавить поступление"}
           </button>
@@ -278,7 +281,6 @@ export function AddSaleDrawer({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Всегда показываем фактический текущий остаток по полной истории, без искажения фильтром дат
   const selectedCatalogProduct = data.catalog.products.find((p) => p.id === productId);
   const revenuePreview = (Number(qty) || 0) * (Number(unitPrice) || 0);
   const expensesPreview = (Number(commission) || 0) + (Number(logistics) || 0) + (Number(ads) || 0);
@@ -318,7 +320,7 @@ export function AddSaleDrawer({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="flex items-start gap-2 rounded-md border border-[#F0C6BE] bg-[#FBECE8] px-3.5 py-2.5 text-sm text-[#992F1C]">
+          <div className="flex items-start gap-2 rounded-lg border border-[#F43F5E]/30 bg-[#F43F5E]/10 px-3.5 py-2.5 text-sm text-[#FDA4AF]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -326,31 +328,37 @@ export function AddSaleDrawer({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Площадка
             </label>
             <div className="grid grid-cols-2 gap-2">
-              {(["ozon", "wb"] as const).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setMarketplaceCode(code)}
-                  className={`btn-press rounded-md border px-3 py-2 text-sm font-semibold ${
-                    marketplaceCode === code
-                      ? code === "ozon"
-                        ? "border-[#005BFF] bg-[#005BFF]/10 text-[#005BFF]"
-                        : "border-[#921B7E] bg-[#921B7E]/10 text-[#921B7E]"
-                      : "border-[#D8D3C7] text-[#5C636E] hover:bg-[#F6F5F0]"
-                  }`}
-                >
-                  {code === "ozon" ? "Ozon" : "Wildberries"}
-                </button>
-              ))}
+              {(["ozon", "wb"] as const).map((code) => {
+                const active = marketplaceCode === code;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setMarketplaceCode(code)}
+                    className={`btn-press inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold ${
+                      active
+                        ? "border-white/25 bg-[#1C2029] text-[#F5F7FA]"
+                        : "border-white/[0.08] bg-[#0B0D11] text-[#8A93A2] hover:text-[#F5F7FA]"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        code === "ozon" ? "bg-[#2F7CF6]" : "bg-[#E11D84]"
+                      }`}
+                    />
+                    {code === "ozon" ? "Ozon" : "Wildberries"}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Дата продажи
             </label>
             <input
@@ -358,18 +366,18 @@ export function AddSaleDrawer({
               required
               value={saleDate}
               onChange={(e) => setSaleDate(e.target.value)}
-              className="num w-full rounded-md border border-[#D8D3C7] bg-white px-2.5 py-2 text-sm focus:border-[#14181D] focus:outline-none"
+              className={`${inputCls} tnum px-2.5`}
             />
           </div>
         </div>
 
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <label className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Товар
             </label>
             {selectedCatalogProduct && (
-              <span className="num text-xs text-[#2C4D75]">
+              <span className="tnum text-xs text-[#38BDF8]">
                 Текущий остаток на складе: {selectedCatalogProduct.current_inventory_qty} шт.
               </span>
             )}
@@ -377,7 +385,7 @@ export function AddSaleDrawer({
           <select
             value={productId}
             onChange={(e) => setProductId(Number(e.target.value))}
-            className="w-full rounded-md border border-[#D8D3C7] bg-white px-3 py-2 text-sm focus:border-[#14181D] focus:outline-none"
+            className={inputCls}
           >
             {data.catalog.products.map((p) => (
               <option key={p.id} value={p.id}>
@@ -389,7 +397,7 @@ export function AddSaleDrawer({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Количество, шт.
             </label>
             <input
@@ -399,11 +407,11 @@ export function AddSaleDrawer({
               required
               value={qty}
               onChange={(e) => setQty(e.target.value)}
-              className="num w-full rounded-md border border-[#D8D3C7] bg-white px-3 py-2 text-sm focus:border-[#14181D] focus:outline-none"
+              className={`${inputCls} tnum`}
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Цена за ед., ₽
             </label>
             <input
@@ -413,54 +421,54 @@ export function AddSaleDrawer({
               required
               value={unitPrice}
               onChange={(e) => setUnitPrice(e.target.value)}
-              className="num w-full rounded-md border border-[#D8D3C7] bg-white px-3 py-2 text-sm focus:border-[#14181D] focus:outline-none"
+              className={`${inputCls} tnum`}
             />
           </div>
         </div>
 
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
             Расходы маркетплейса по продаже, ₽
           </p>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="mb-1 block text-xs text-[#5C636E]">Комиссия</label>
+              <label className="mb-1 block text-xs text-[#8A93A2]">Комиссия</label>
               <input
                 type="number"
                 min={0}
                 step="0.01"
                 value={commission}
                 onChange={(e) => setCommission(e.target.value)}
-                className="num w-full rounded-md border border-[#D8D3C7] bg-white px-2.5 py-1.5 text-sm focus:border-[#14181D] focus:outline-none"
+                className={`${inputCls} tnum py-1.5`}
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-[#5C636E]">Логистика</label>
+              <label className="mb-1 block text-xs text-[#8A93A2]">Логистика</label>
               <input
                 type="number"
                 min={0}
                 step="0.01"
                 value={logistics}
                 onChange={(e) => setLogistics(e.target.value)}
-                className="num w-full rounded-md border border-[#D8D3C7] bg-white px-2.5 py-1.5 text-sm focus:border-[#14181D] focus:outline-none"
+                className={`${inputCls} tnum py-1.5`}
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-[#5C636E]">Реклама</label>
+              <label className="mb-1 block text-xs text-[#8A93A2]">Реклама</label>
               <input
                 type="number"
                 min={0}
                 step="0.01"
                 value={ads}
                 onChange={(e) => setAds(e.target.value)}
-                className="num w-full rounded-md border border-[#D8D3C7] bg-white px-2.5 py-1.5 text-sm focus:border-[#14181D] focus:outline-none"
+                className={`${inputCls} tnum py-1.5`}
               />
             </div>
           </div>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
             Комментарий (опционально)
           </label>
           <input
@@ -468,22 +476,22 @@ export function AddSaleDrawer({
             placeholder="Номер заказа или заметка"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded-md border border-[#D8D3C7] bg-white px-3 py-2 text-sm focus:border-[#14181D] focus:outline-none"
+            className={inputCls}
           />
         </div>
 
-        <div className="space-y-1.5 rounded-md border border-[#E3DFD5] bg-[#F6F5F0] px-4 py-3 text-xs">
-          <div className="flex justify-between text-[#5C636E]">
+        <div className="space-y-1.5 rounded-lg border border-white/[0.07] bg-[#161921] px-4 py-3 text-xs">
+          <div className="flex justify-between text-[#9CA3AF]">
             <span>Выручка</span>
-            <span className="num font-semibold text-[#14181D]">{formatRub(revenuePreview)}</span>
+            <span className="tnum font-semibold text-[#F5F7FA]">{formatRub(revenuePreview)}</span>
           </div>
-          <div className="flex justify-between text-[#5C636E]">
+          <div className="flex justify-between text-[#9CA3AF]">
             <span>Расходы МП</span>
-            <span className="num font-semibold text-[#B5402B]">−{formatRub(expensesPreview)}</span>
+            <span className="tnum font-semibold text-[#FB7185]">−{formatRub(expensesPreview)}</span>
           </div>
-          <div className="flex justify-between border-t border-[#E3DFD5] pt-1.5 text-[#5C636E]">
+          <div className="flex justify-between border-t border-white/[0.07] pt-1.5 text-[#9CA3AF]">
             <span>Себестоимость (FIFO)</span>
-            <span className="font-medium text-[#14181D]">Рассчитается автоматически из партий</span>
+            <span className="font-medium text-[#D1D5DB]">Рассчитается из партий автоматически</span>
           </div>
         </div>
 
@@ -491,14 +499,14 @@ export function AddSaleDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="btn-press rounded-md border border-[#D8D3C7] px-4 py-2 text-sm font-medium text-[#5C636E] hover:bg-[#F6F5F0]"
+            className="btn-press rounded-lg border border-white/[0.1] px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:bg-white/[0.05] hover:text-[#F5F7FA]"
           >
             Отмена
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="btn-press rounded-md bg-[#0F6B4A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0B5339] disabled:opacity-50"
+            className="btn-press rounded-lg bg-[#22C55E] px-4 py-2 text-sm font-semibold text-[#051B0E] hover:bg-[#4ADE80] disabled:opacity-50"
           >
             {submitting ? "Проведение..." : "Провести продажу"}
           </button>
@@ -528,31 +536,33 @@ export function DrilldownDrawer({
         onClose={onClose}
       >
         <div className="space-y-5">
-          <div className="rounded-md border border-[#E3DFD5] bg-[#F6F5F0] p-4">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+          <div className="rounded-lg border border-white/[0.08] bg-[#161921] p-4">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               <Calculator className="h-3.5 w-3.5" />
               Формула финансового результата
             </div>
             <div className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-[#5C636E]">
+                <span className="text-[#9CA3AF]">
                   Выручка ({sale.qty} шт × {formatRub(sale.unit_price)})
                 </span>
-                <span className="num font-semibold text-[#14181D]">{formatRub(sale.revenue)}</span>
+                <span className="tnum font-semibold text-[#F5F7FA]">{formatRub(sale.revenue)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#5C636E]">Себестоимость (FIFO)</span>
-                <span className="num font-semibold text-[#14181D]">−{formatRub(sale.cogs)}</span>
+                <span className="text-[#9CA3AF]">Себестоимость (FIFO)</span>
+                <span className="tnum font-semibold text-[#D1D5DB]">−{formatRub(sale.cogs)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#5C636E]">Расходы маркетплейса</span>
-                <span className="num font-semibold text-[#B5402B]">
+                <span className="text-[#9CA3AF]">Расходы маркетплейса</span>
+                <span className="tnum font-semibold text-[#FB7185]">
                   −{formatRub(sale.expenses_total)}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-[#D8D3C7] pt-2 text-base font-bold">
+              <div className="flex justify-between border-t border-white/[0.08] pt-2.5 text-base font-bold">
                 <span>Чистая прибыль</span>
-                <span className={`num ${sale.net_profit >= 0 ? "text-[#0F6B4A]" : "text-[#B5402B]"}`}>
+                <span
+                  className={`tnum ${sale.net_profit >= 0 ? "text-[#4ADE80]" : "text-[#FB7185]"}`}
+                >
                   {formatRub(sale.net_profit)} ({formatPct(sale.margin_pct)})
                 </span>
               </div>
@@ -560,46 +570,63 @@ export function DrilldownDrawer({
           </div>
 
           <div>
-            <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <h3 className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               <Layers className="h-3.5 w-3.5" />
-              Из каких партий списано по FIFO
+              Списание по партиям FIFO
             </h3>
-            <div className="space-y-2">
-              {sale.fifo_allocations.map((a) => (
-                <div
-                  key={`${a.sale_id}-${a.batch_id}`}
-                  className="flex items-center justify-between rounded-md border border-[#E3DFD5] px-3.5 py-2.5 text-sm"
-                >
-                  <div>
-                    <div className="font-semibold text-[#14181D]">
-                      Партия #{a.batch_id} от {formatFullDate(a.purchase_date)}
+            <div className="space-y-2.5">
+              {sale.fifo_allocations.map((a, idx) => {
+                const share = sale.cogs > 0 ? a.line_cost / sale.cogs : 1;
+                return (
+                  <div
+                    key={`${a.sale_id}-${a.batch_id}`}
+                    className="rounded-lg border border-white/[0.07] bg-[#161921] px-4 py-3 text-sm"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="font-semibold text-[#F5F7FA]">
+                          Партия <span className="code-mono text-xs text-[#9CA3AF]">#{a.batch_id}</span>{" "}
+                          от {formatFullDate(a.purchase_date)}
+                        </div>
+                        <div className="code-mono mt-0.5 text-xs text-[#8A93A2]">
+                          {a.qty} шт × {formatRub(a.unit_cost)}
+                        </div>
+                      </div>
+                      <div className="tnum font-semibold text-[#F5F7FA]">
+                        {formatRub(a.line_cost)}
+                      </div>
                     </div>
-                    <div className="num text-xs text-[#5C636E]">
-                      {a.qty} шт × {formatRub(a.unit_cost)}
+                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#1D212B]">
+                      <div
+                        className="fifo-sweep h-full rounded-full bg-[#38BDF8]"
+                        style={{
+                          width: `${Math.max(8, share * 100)}%`,
+                          animationDelay: `${idx * 55}ms`,
+                        }}
+                      />
                     </div>
                   </div>
-                  <div className="num font-semibold text-[#14181D]">{formatRub(a.line_cost)}</div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
           <div>
-            <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <h3 className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Структура расходов площадки
             </h3>
-            <div className="divide-y divide-[#EFECE4] rounded-md border border-[#E3DFD5] text-sm">
-              <div className="flex justify-between px-3.5 py-2">
-                <span className="text-[#5C636E]">Комиссия</span>
-                <span className="num">{formatRub(sale.commission)}</span>
+            <div className="divide-y divide-white/[0.06] rounded-lg border border-white/[0.07] bg-[#161921] text-sm">
+              <div className="flex justify-between px-4 py-2.5">
+                <span className="text-[#9CA3AF]">Комиссия</span>
+                <span className="tnum text-[#F5F7FA]">{formatRub(sale.commission)}</span>
               </div>
-              <div className="flex justify-between px-3.5 py-2">
-                <span className="text-[#5C636E]">Логистика</span>
-                <span className="num">{formatRub(sale.logistics)}</span>
+              <div className="flex justify-between px-4 py-2.5">
+                <span className="text-[#9CA3AF]">Логистика</span>
+                <span className="tnum text-[#F5F7FA]">{formatRub(sale.logistics)}</span>
               </div>
-              <div className="flex justify-between px-3.5 py-2">
-                <span className="text-[#5C636E]">Реклама</span>
-                <span className="num">{formatRub(sale.ads)}</span>
+              <div className="flex justify-between px-4 py-2.5">
+                <span className="text-[#9CA3AF]">Реклама</span>
+                <span className="tnum text-[#F5F7FA]">{formatRub(sale.ads)}</span>
               </div>
             </div>
           </div>
@@ -616,77 +643,81 @@ export function DrilldownDrawer({
 
     return (
       <DrawerShell
-        title={`${product.product_name} (${product.internal_sku})`}
-        subtitle="Сквозная детализация товара: маппинг SKU, продажи по FIFO и партии остатков"
+        title={`${product.product_name}`}
+        subtitle={`Внутренний код ${product.internal_sku} · маппинг SKU, продажи по FIFO и партии остатков`}
         onClose={onClose}
       >
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-md border border-[#E3DFD5] bg-[#F6F5F0] p-3">
-              <div className="text-xs text-[#5C636E]">Прибыль / Маржа</div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-lg border border-white/[0.07] bg-[#161921] p-3.5">
+              <div className="text-xs text-[#8A93A2]">Прибыль / Маржа</div>
               <div
-                className={`num mt-1 text-lg font-bold ${
-                  product.net_profit >= 0 ? "text-[#0F6B4A]" : "text-[#B5402B]"
+                className={`tnum mt-1 text-xl font-bold ${
+                  product.net_profit >= 0 ? "text-[#4ADE80]" : "text-[#FB7185]"
                 }`}
               >
                 {formatRub(product.net_profit)}
               </div>
-              <div className="num text-xs text-[#5C636E]">{formatPct(product.margin_pct)}</div>
+              <div className="tnum text-xs text-[#8A93A2]">{formatPct(product.margin_pct)}</div>
             </div>
-            <div className="rounded-md border border-[#E3DFD5] bg-[#F6F5F0] p-3">
-              <div className="text-xs text-[#5C636E]">В остатках на складе</div>
-              <div className="num mt-1 text-lg font-bold text-[#2C4D75]">
+            <div className="rounded-lg border border-white/[0.07] bg-[#161921] p-3.5">
+              <div className="text-xs text-[#8A93A2]">В остатках на складе</div>
+              <div className="tnum mt-1 text-xl font-bold text-[#38BDF8]">
                 {formatRub(product.inventory_value)}
               </div>
-              <div className="num text-xs text-[#5C636E]">{product.inventory_qty} шт.</div>
+              <div className="tnum text-xs text-[#8A93A2]">{product.inventory_qty} шт.</div>
             </div>
           </div>
 
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Внешние идентификаторы на маркетплейсах
             </h3>
             <div className="flex flex-wrap gap-2">
               {product.sku_mappings.map((m) => (
                 <div
                   key={`${m.marketplace_code}-${m.external_sku}`}
-                  className="rounded border border-[#E3DFD5] bg-white px-2.5 py-1.5 text-xs"
+                  className="inline-flex items-center gap-2 rounded-md border border-white/[0.08] bg-[#161921] px-3 py-1.5 text-xs"
                 >
                   <span
-                    className={`font-bold ${
-                      m.marketplace_code === "ozon" ? "text-[#005BFF]" : "text-[#921B7E]"
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      m.marketplace_code === "ozon" ? "bg-[#2F7CF6]" : "bg-[#E11D84]"
                     }`}
-                  >
-                    {m.marketplace_name}:
-                  </span>{" "}
-                  <span className="num text-[#14181D]">{m.external_sku}</span>
+                  />
+                  <span className="text-[#9CA3AF]">{m.marketplace_name}:</span>
+                  <span className="code-mono text-[#F5F7FA]">{m.external_sku}</span>
                 </div>
               ))}
             </div>
           </div>
 
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Продажи за период ({prodSales.length})
             </h3>
             {prodSales.length === 0 ? (
-              <p className="text-sm text-[#5C636E]">Продаж за выбранный период нет.</p>
+              <p className="text-sm text-[#8A93A2]">Продаж за выбранный период нет.</p>
             ) : (
               <div className="space-y-2">
                 {prodSales.map((s) => (
-                  <div key={s.id} className="rounded-md border border-[#E3DFD5] p-3 text-xs">
-                    <div className="flex items-center justify-between font-semibold text-[#14181D]">
+                  <div
+                    key={s.id}
+                    className="rounded-lg border border-white/[0.07] bg-[#161921] p-3.5 text-xs"
+                  >
+                    <div className="flex items-center justify-between font-semibold text-[#F5F7FA]">
                       <span>
                         {formatShortDate(s.sale_date)} · {s.marketplace_name} · {s.qty} шт.
                       </span>
                       <span
-                        className={`num ${s.net_profit >= 0 ? "text-[#0F6B4A]" : "text-[#B5402B]"}`}
+                        className={`tnum ${s.net_profit >= 0 ? "text-[#4ADE80]" : "text-[#FB7185]"}`}
                       >
                         {formatSignedRub(s.net_profit)}
                       </span>
                     </div>
-                    <div className="mt-1 text-[#5C636E]">FIFO: {s.fifo_formula}</div>
-                    <div className="num mt-1 text-[#5C636E]">
+                    <div className="code-mono mt-1 text-[11px] text-[#8A93A2]">
+                      FIFO: {s.fifo_formula}
+                    </div>
+                    <div className="tnum mt-1 text-[#9CA3AF]">
                       Выручка {formatRub(s.revenue)} − COGS {formatRub(s.cogs)} − Расходы{" "}
                       {formatRub(s.expenses_total)}
                     </div>
@@ -697,27 +728,28 @@ export function DrilldownDrawer({
           </div>
 
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Партии поступлений (FIFO)
             </h3>
             <div className="space-y-2">
               {prodBatches.map((b) => (
                 <div
                   key={b.id}
-                  className="flex items-center justify-between rounded-md border border-[#E3DFD5] px-3 py-2 text-xs"
+                  className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-[#161921] px-3.5 py-2.5 text-xs"
                 >
                   <div>
-                    <span className="font-semibold text-[#14181D]">
-                      Партия #{b.id} · {formatShortDate(b.purchase_date)}
+                    <span className="font-semibold text-[#F5F7FA]">
+                      Партия <span className="code-mono">#{b.id}</span> ·{" "}
+                      {formatShortDate(b.purchase_date)}
                     </span>
-                    <div className="num text-[#5C636E]">
+                    <div className="tnum text-[#8A93A2]">
                       Куплено {b.initial_qty} шт × {formatRub(b.unit_cost)} · списано{" "}
                       {b.allocated_qty} шт
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="num font-semibold text-[#2C4D75]">{b.remaining_qty} шт</div>
-                    <div className="num text-[#5C636E]">{formatRub(b.remaining_value)}</div>
+                    <div className="tnum font-semibold text-[#38BDF8]">{b.remaining_qty} шт</div>
+                    <div className="tnum text-[#8A93A2]">{formatRub(b.remaining_value)}</div>
                   </div>
                 </div>
               ))}
@@ -739,44 +771,47 @@ export function DrilldownDrawer({
         onClose={onClose}
       >
         <div className="space-y-5">
-          <div className="rounded-md border border-[#E3DFD5] bg-[#F6F5F0] p-4 text-sm">
+          <div className="rounded-lg border border-white/[0.08] bg-[#161921] p-4 text-sm">
             <div className="flex justify-between">
-              <span className="text-[#5C636E]">Выручка</span>
-              <span className="num font-semibold">{formatRub(mp.revenue)}</span>
+              <span className="text-[#9CA3AF]">Выручка</span>
+              <span className="tnum font-semibold">{formatRub(mp.revenue)}</span>
             </div>
             <div className="mt-1.5 flex justify-between">
-              <span className="text-[#5C636E]">Себестоимость (FIFO)</span>
-              <span className="num">−{formatRub(mp.cogs)}</span>
+              <span className="text-[#9CA3AF]">Себестоимость (FIFO)</span>
+              <span className="tnum">−{formatRub(mp.cogs)}</span>
             </div>
             <div className="mt-1.5 flex justify-between">
-              <span className="text-[#5C636E]">
+              <span className="text-[#9CA3AF]">
                 Расходы МП ({formatPct(mp.expense_ratio_pct)} от выручки)
               </span>
-              <span className="num text-[#B5402B]">−{formatRub(mp.expenses_total)}</span>
+              <span className="tnum text-[#FB7185]">−{formatRub(mp.expenses_total)}</span>
             </div>
-            <div className="mt-2 flex justify-between border-t border-[#D8D3C7] pt-2 font-bold">
+            <div className="mt-2.5 flex justify-between border-t border-white/[0.08] pt-2.5 font-bold">
               <span>Чистая прибыль</span>
-              <span className={`num ${mp.net_profit >= 0 ? "text-[#0F6B4A]" : "text-[#B5402B]"}`}>
+              <span className={`tnum ${mp.net_profit >= 0 ? "text-[#4ADE80]" : "text-[#FB7185]"}`}>
                 {formatRub(mp.net_profit)} ({formatPct(mp.margin_pct)})
               </span>
             </div>
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Операции площадки ({mpSales.length})
             </h3>
             {mpSales.map((s) => (
-              <div key={s.id} className="rounded-md border border-[#E3DFD5] p-3 text-xs">
-                <div className="flex justify-between font-semibold text-[#14181D]">
+              <div
+                key={s.id}
+                className="rounded-lg border border-white/[0.07] bg-[#161921] p-3.5 text-xs"
+              >
+                <div className="flex justify-between font-semibold text-[#F5F7FA]">
                   <span>
                     {formatShortDate(s.sale_date)} · {s.product_name} ({s.qty} шт)
                   </span>
-                  <span className={`num ${s.net_profit >= 0 ? "text-[#0F6B4A]" : "text-[#B5402B]"}`}>
+                  <span className={`tnum ${s.net_profit >= 0 ? "text-[#4ADE80]" : "text-[#FB7185]"}`}>
                     {formatSignedRub(s.net_profit)}
                   </span>
                 </div>
-                <div className="num mt-1 text-[#5C636E]">
+                <div className="tnum mt-1 text-[#8A93A2]">
                   Комиссия {formatRub(s.commission)} · Логистика {formatRub(s.logistics)} · Реклама{" "}
                   {formatRub(s.ads)}
                 </div>
@@ -822,60 +857,80 @@ export function DrilldownDrawer({
       onClose={onClose}
     >
       <div className="space-y-5">
-        <div className="rounded-md border border-[#E3DFD5] bg-[#F6F5F0] p-4">
-          <div className="text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+        <div className="rounded-lg border border-white/[0.08] bg-[#161921] p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
             Формула расчёта
           </div>
-          <p className="num mt-2 text-sm font-medium text-[#14181D]">{meta.formula}</p>
+          <p className="tnum mt-2 text-sm font-medium text-[#F5F7FA]">{meta.formula}</p>
         </div>
 
         {target.metric === "inventory" ? (
           <div className="space-y-2.5">
-            <div className="rounded-md border border-[#DCE6F2] bg-[#EAF0F8] px-3.5 py-2.5 text-xs text-[#2C4D75]">
+            <div className="rounded-lg border border-[#38BDF8]/25 bg-[#38BDF8]/10 px-3.5 py-2.5 text-xs text-[#BAE6FD]">
               Общая складская сверка (по всем площадкам с начала истории по дату среза):{" "}
-              <span className="num font-semibold">
+              <span className="tnum font-semibold text-[#F5F7FA]">
                 Закуплено {formatRub(s.purchased_value_to_date)} = Списано COGS{" "}
                 {formatRub(s.cogs_to_date)} + Остатки {formatRub(s.inventory_value)}
               </span>
             </div>
-            {data.inventory_batches.map((b) => (
-              <div
-                key={b.id}
-                className="flex items-center justify-between rounded-md border border-[#E3DFD5] p-3 text-xs"
-              >
-                <div>
-                  <div className="font-semibold text-[#14181D]">
-                    Партия #{b.id} · {b.product_name} ({formatShortDate(b.purchase_date)})
+            {data.inventory_batches.map((b, idx) => {
+              const remainRatio = b.initial_qty > 0 ? b.remaining_qty / b.initial_qty : 0;
+              return (
+                <div
+                  key={b.id}
+                  className="rounded-lg border border-white/[0.07] bg-[#161921] p-3.5 text-xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-semibold text-[#F5F7FA]">
+                        Партия <span className="code-mono">#{b.id}</span> · {b.product_name} (
+                        {formatShortDate(b.purchase_date)})
+                      </div>
+                      <div className="tnum mt-0.5 text-[#8A93A2]">
+                        Поступило {b.initial_qty} шт <ArrowRight className="inline h-3 w-3" />{" "}
+                        списано {b.allocated_qty} шт <ArrowRight className="inline h-3 w-3" />{" "}
+                        остаток {b.remaining_qty} шт × {formatRub(b.unit_cost)}
+                      </div>
+                    </div>
+                    <div className="tnum text-sm font-bold text-[#38BDF8]">
+                      {formatRub(b.remaining_value)}
+                    </div>
                   </div>
-                  <div className="num mt-0.5 text-[#5C636E]">
-                    Поступило {b.initial_qty} шт <ArrowRight className="inline h-3 w-3" /> списано{" "}
-                    {b.allocated_qty} шт <ArrowRight className="inline h-3 w-3" /> остаток{" "}
-                    {b.remaining_qty} шт × {formatRub(b.unit_cost)}
+                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#1D212B]">
+                    <div
+                      className="fifo-sweep h-full rounded-full bg-[#38BDF8]"
+                      style={{
+                        width: `${remainRatio * 100}%`,
+                        animationDelay: `${idx * 50}ms`,
+                      }}
+                    />
                   </div>
                 </div>
-                <div className="num text-sm font-bold text-[#2C4D75]">
-                  {formatRub(b.remaining_value)}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A8291]">
               Операции, вошедшие в показатель ({data.sales.length})
             </h3>
             {data.sales.map((sale) => (
-              <div key={sale.id} className="rounded-md border border-[#E3DFD5] p-3 text-xs">
-                <div className="flex items-center justify-between font-semibold text-[#14181D]">
+              <div
+                key={sale.id}
+                className="rounded-lg border border-white/[0.07] bg-[#161921] p-3.5 text-xs"
+              >
+                <div className="flex items-center justify-between font-semibold text-[#F5F7FA]">
                   <span>
                     {formatShortDate(sale.sale_date)} · {sale.marketplace_name} · {sale.product_name}{" "}
                     ({sale.qty} шт)
                   </span>
                   <span
-                    className={`num ${
-                      target.metric === "net_profit" && sale.net_profit < 0
-                        ? "text-[#B5402B]"
-                        : "text-[#14181D]"
+                    className={`tnum ${
+                      target.metric === "net_profit"
+                        ? sale.net_profit >= 0
+                          ? "text-[#4ADE80]"
+                          : "text-[#FB7185]"
+                        : "text-[#F5F7FA]"
                     }`}
                   >
                     {target.metric === "revenue" && formatRub(sale.revenue)}
@@ -885,10 +940,12 @@ export function DrilldownDrawer({
                   </span>
                 </div>
                 {target.metric === "cogs" || target.metric === "net_profit" ? (
-                  <div className="mt-1 text-[#5C636E]">FIFO: {sale.fifo_formula}</div>
+                  <div className="code-mono mt-1 text-[11px] text-[#8A93A2]">
+                    FIFO: {sale.fifo_formula}
+                  </div>
                 ) : null}
                 {target.metric === "expenses" ? (
-                  <div className="num mt-1 text-[#5C636E]">
+                  <div className="tnum mt-1 text-[#8A93A2]">
                     Комиссия {formatRub(sale.commission)} · Логистика {formatRub(sale.logistics)} ·
                     Реклама {formatRub(sale.ads)}
                   </div>

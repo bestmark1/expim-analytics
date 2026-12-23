@@ -18,3 +18,4 @@ frontend/dist/
 # OS / IDE
 .DS_Store
 .env
+.vercel

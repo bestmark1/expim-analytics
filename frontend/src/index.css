@@ -1,67 +1,83 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  /* Emil Kowalski /animate exact curve tokens */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* CARBON INSTRUMENT surface tokens */
+  --bg-canvas: #08090c;
+  --bg-surface: #101217;
+  --bg-elevated: #161921;
+  --bg-subtle: #1d212b;
+  --border-hairline: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --edge-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* Emil Kowalski /animate exact motion curves */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f4f1ea;
-    color: #101316;
+    background-color: var(--bg-canvas);
+    color: #f5f7fa;
   }
 }
 
-.num {
+/* Tabular Manrope figures for all money & percentages — zero cash-register gaps */
+.tnum {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* Strictly for SKU codes, batch IDs, FIFO formulas, SQL */
+.code-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Recipe: Button press (160ms ease-out, compositor-only) */
+/* Anodized carbon module surface */
+.carbon-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--edge-sheen);
+}
+
+/* 1. Tactile press feedback (90ms press, 170ms release) */
 .btn-press {
   transition:
-    background-color 160ms var(--ease-out),
-    border-color 160ms var(--ease-out),
-    color 160ms var(--ease-out),
-    transform 160ms var(--ease-out);
+    background-color 170ms var(--ease-spring),
+    border-color 170ms var(--ease-spring),
+    color 170ms var(--ease-spring),
+    transform 95ms var(--ease-out);
 }
 
 .btn-press:active:not(:disabled) {
   transform: scale(0.97);
 }
 
-/* Hover affordance gated to fine pointer devices */
-@media (hover: hover) and (pointer: fine) {
-  .row-hover-chevron {
-    transition:
-      transform 180ms var(--ease-out),
-      color 180ms var(--ease-out);
-  }
-  .group:hover .row-hover-chevron {
-    transform: translateX(3px);
-    color: #101316;
-  }
-  .wf-bar-group {
-    transition: opacity 160ms var(--ease-out);
-  }
-  .wf-chart:hover .wf-bar-group:not(:hover) {
-    opacity: 0.62;
-  }
+/* 2. Spring-sliding active pill */
+.pill-slider {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 3px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 240ms var(--ease-spring),
+    width 240ms var(--ease-spring),
+    opacity 160ms var(--ease-out);
 }
 
-/* Recipe: Staggered section entrance (non-uniform delays: 0ms, 50ms, 90ms) */
-@keyframes sectionReveal {
+/* 3. 3-Tier Architectural Stagger Reveal */
+@keyframes tierReveal {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -69,25 +85,64 @@
   }
 }
 
-.reveal-section {
-  opacity: 0;
-  transform: translateY(8px);
-  animation: sectionReveal 320ms var(--ease-out) forwards;
-}
-
-.reveal-delay-1 {
-  animation-delay: 50ms;
-}
-
-.reveal-delay-2 {
-  animation-delay: 95ms;
-}
-
-/* Waterfall bar grow animation (compositor-only transform) */
-@keyframes wfBarGrow {
+@keyframes heroFocus {
   from {
     opacity: 0;
-    transform: scaleY(0.15);
+    filter: blur(4px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.tier-reveal {
+  opacity: 0;
+  animation: tierReveal 420ms var(--ease-out) forwards;
+}
+
+.tier-delay-1 {
+  animation-delay: 65ms;
+}
+
+.tier-delay-2 {
+  animation-delay: 130ms;
+}
+
+.hero-focus {
+  animation: heroFocus 480ms var(--ease-out) both;
+}
+
+/* 4. Live morphing SVG Waterfall bars & connectors */
+.wf-rect {
+  transition:
+    y 360ms var(--ease-spring),
+    height 360ms var(--ease-spring),
+    fill 220ms var(--ease-out),
+    stroke 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+.wf-text {
+  transition:
+    y 360ms var(--ease-spring),
+    fill 180ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+.wf-connector {
+  transition:
+    y1 360ms var(--ease-spring),
+    y2 360ms var(--ease-spring),
+    opacity 200ms var(--ease-out);
+}
+
+@keyframes wfMountBar {
+  from {
+    opacity: 0;
+    transform: scaleY(0.08);
   }
   to {
     opacity: 1;
@@ -95,55 +150,127 @@
   }
 }
 
-.wf-bar {
+.wf-mount {
   transform-box: fill-box;
   transform-origin: center bottom;
-  animation: wfBarGrow 380ms var(--ease-out) both;
+  animation: wfMountBar 480ms var(--ease-out) both;
 }
 
-/* Recipe: Drawer + backdrop with symmetric enter & exit transitions */
+/* 5. Hover interactions gated strictly to fine pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  .row-arrow {
+    transition:
+      transform 170ms var(--ease-spring),
+      color 170ms var(--ease-spring);
+  }
+  .group:hover .row-arrow {
+    transform: translateX(4px);
+    color: #f5f7fa;
+  }
+
+  .signal-row {
+    transition: background-color 160ms var(--ease-out);
+  }
+  .signal-row > td:first-child {
+    position: relative;
+  }
+  .signal-row > td:first-child::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: 1px;
+    background-color: var(--row-accent, #22c55e);
+    opacity: 0;
+    transform: scaleY(0.4);
+    transition:
+      opacity 160ms var(--ease-out),
+      transform 180ms var(--ease-spring);
+  }
+  .signal-row:hover > td:first-child::before {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* 6. Background depth recede when slide-over drawer opens */
+.canvas-shell {
+  transform-origin: center top;
+  transition:
+    transform 320ms var(--ease-out),
+    opacity 280ms var(--ease-out);
+}
+
+.canvas-shell[data-receded="true"] {
+  transform: scale(0.992);
+  opacity: 0.72;
+}
+
+/* Drawer symmetric enter (320ms) & faster exit (220ms) */
 .drawer-backdrop {
   opacity: 0;
-  transition: opacity 240ms var(--ease-out);
+  transition: opacity 220ms var(--ease-out);
 }
-
 .drawer-backdrop[data-open="true"] {
   opacity: 1;
+  transition: opacity 300ms var(--ease-out);
 }
 
 .drawer-panel {
   transform: translateX(100%);
-  transition: transform 320ms var(--ease-drawer);
+  transition: transform 220ms var(--ease-drawer);
 }
-
 .drawer-panel[data-open="true"] {
   transform: translateX(0);
+  transition: transform 320ms var(--ease-out);
 }
 
-/* Recipe: Sonner-style interruptible Toast (fixed bottom-right, zero layout shift) */
+/* Drawer FIFO bar sweep */
+@keyframes barSweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.fifo-sweep {
+  transform-origin: left center;
+  animation: barSweep 380ms var(--ease-out) both;
+}
+
+/* Compositor progress bars */
+.bar-scale {
+  transform-origin: left center;
+  transition: transform 360ms var(--ease-spring);
+}
+
+/* Proportional flex width morph for Ozon/WB channel split */
+.split-morph {
+  transition: width 380ms var(--ease-spring);
+}
+
+/* Sonner-style interruptible Toast */
 .toast-shell {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(14px) scale(0.98);
   transition:
-    opacity 320ms ease,
-    transform 320ms ease;
+    opacity 280ms var(--ease-out),
+    transform 280ms var(--ease-spring);
 }
-
 .toast-shell[data-visible="true"] {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
 }
 
-/* Recipe: Tab indicator with clip-path color sync */
-.tab-clip-overlay {
-  transition: clip-path 240ms var(--ease-in-out);
-}
-
-/* Subtle tab content entrance */
-@keyframes tabFadeIn {
+/* Tab panel smooth switch */
+@keyframes tabSlide {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -152,28 +279,62 @@
 }
 
 .tab-panel-enter {
-  animation: tabFadeIn 180ms var(--ease-out) both;
+  animation: tabSlide 200ms var(--ease-out) both;
 }
 
-/* Compositor-only progress fill */
-.bar-scale {
-  transform-origin: left center;
-  transition: transform 280ms var(--ease-out);
+/* Delta flash ring on value update */
+.delta-up {
+  color: #4ade80 !important;
+  transition: color 220ms var(--ease-out);
+}
+.delta-down {
+  color: #fb7185 !important;
+  transition: color 220ms var(--ease-out);
 }
 
-/* Reduced motion ships alongside motion: drop movement, retain gentle opacity */
-@media (prefers-reduced-motion: reduce) {
-  .reveal-section,
-  .wf-bar,
-  .tab-panel-enter {
+/* Live indicator pulse */
+@keyframes subtlePulse {
+  0%,
+  100% {
     opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.live-dot {
+  animation: subtlePulse 2.4s ease-in-out infinite;
+}
+
+/* Reduced motion: disable movement, preserve clear state changes */
+@media (prefers-reduced-motion: reduce) {
+  .tier-reveal,
+  .hero-focus,
+  .wf-mount,
+  .tab-panel-enter,
+  .fifo-sweep,
+  .live-dot {
+    opacity: 1;
+    filter: none;
     transform: none;
     animation: none;
+  }
+  .pill-slider,
+  .wf-rect,
+  .wf-text,
+  .wf-connector,
+  .bar-scale,
+  .split-morph,
+  .canvas-shell {
+    transition: none;
+  }
+  .canvas-shell[data-receded="true"] {
+    transform: none;
   }
   .drawer-panel {
     transform: none;
     opacity: 0;
-    transition: opacity 180ms var(--ease-out);
+    transition: opacity 160ms ease;
   }
   .drawer-panel[data-open="true"] {
     opacity: 1;
@@ -181,12 +342,8 @@
   .toast-shell {
     transform: none;
   }
-  .tab-clip-overlay,
-  .bar-scale {
-    transition: none;
-  }
   .btn-press:active:not(:disabled),
-  .group:hover .row-hover-chevron {
+  .group:hover .row-arrow {
     transform: none;
   }
 }
