@@ -8,8 +8,8 @@ export interface SegmentedOption<T extends string> {
 }
 
 /**
- * Spring-скользящий переключатель (Shared Layout Indicator):
- * активная пилюля физически перелетает между кнопками по transform + width.
+ * 100% GPU clip-path переключатель по рецепту Эмиля Ковальского:
+ * дублирует активный слой и анимирует только clip-path (ноль layout-пересчётов width).
  */
 export function SlidingSegmented<T extends string>({
   options,
@@ -24,23 +24,25 @@ export function SlidingSegmented<T extends string>({
   size?: "xs" | "sm";
   ariaLabel: string;
 }) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const innerRef = useRef<HTMLDivElement | null>(null);
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [slider, setSlider] = useState<{ left: number; width: number; ready: boolean }>({
-    left: 0,
-    width: 0,
-    ready: false,
-  });
+  const [clipPath, setClipPath] = useState("inset(4px 100% 4px 4px round 6px)");
 
   useLayoutEffect(() => {
     const measure = () => {
+      const container = innerRef.current;
       const active = btnRefs.current[value];
-      if (!active) return;
-      setSlider({ left: active.offsetLeft, width: active.offsetWidth, ready: true });
+      if (!container || !active) return;
+      const totalW = container.offsetWidth;
+      if (totalW === 0) return;
+      const leftPx = active.offsetLeft;
+      const rightPx = Math.max(0, totalW - (active.offsetLeft + active.offsetWidth));
+      setClipPath(`inset(4px ${rightPx}px 4px ${leftPx}px round 6px)`);
     };
+
     measure();
     const ro = new ResizeObserver(measure);
-    if (containerRef.current) ro.observe(containerRef.current);
+    if (innerRef.current) ro.observe(innerRef.current);
     document.fonts?.ready.then(measure);
     return () => ro.disconnect();
   }, [value, options]);
@@ -48,44 +50,54 @@ export function SlidingSegmented<T extends string>({
   const padClass = size === "xs" ? "px-2.5 py-1 text-[11px]" : "px-3.5 py-1.5 text-xs";
 
   return (
-    <div
-      ref={containerRef}
-      role="tablist"
-      aria-label={ariaLabel}
-      className="relative inline-flex items-center rounded-lg border border-white/[0.07] bg-[#0B0D11] p-1"
-    >
-      {/* Sliding anodized pill */}
+    <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#0F1217]">
       <div
-        aria-hidden="true"
-        className="pill-slider pointer-events-none absolute top-1 bottom-1 left-0 rounded-md bg-[#1C2029]"
-        style={{
-          width: `${slider.width}px`,
-          transform: `translateX(${slider.left}px)`,
-          opacity: slider.ready ? 1 : 0,
-        }}
-      />
+        ref={innerRef}
+        role="tablist"
+        aria-label={ariaLabel}
+        className="relative inline-flex items-center p-1"
+      >
+        {options.map((opt) => {
+          const isActive = opt.value === value;
+          return (
+            <button
+              key={opt.value}
+              ref={(el) => {
+                btnRefs.current[opt.value] = el;
+              }}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => onChange(opt.value)}
+              className={`btn-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-md font-semibold text-[#8B94A6] hover:text-[#D1D5DB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30 ${padClass} ${
+                opt.mono ? "tnum" : ""
+              }`}
+            >
+              {opt.icon}
+              {opt.label}
+            </button>
+          );
+        })}
 
-      {options.map((opt) => {
-        const isActive = opt.value === value;
-        return (
-          <button
-            key={opt.value}
-            ref={(el) => {
-              btnRefs.current[opt.value] = el;
-            }}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onChange(opt.value)}
-            className={`btn-press relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-md font-semibold ${padClass} ${
-              opt.mono ? "tnum" : ""
-            } ${isActive ? "text-[#F5F7FA]" : "text-[#7A8291] hover:text-[#D1D5DB]"}`}
-          >
-            {opt.icon}
-            {opt.label}
-          </button>
-        );
-      })}
+        {/* GPU-clipped active copy: background + crisp text transition in one pass */}
+        <div
+          aria-hidden="true"
+          style={{ clipPath }}
+          className="clip-pill-layer pointer-events-none absolute inset-0 inline-flex items-center bg-[#232833] p-1 text-[#F4F6FA]"
+        >
+          {options.map((opt) => (
+            <span
+              key={opt.value}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md font-semibold text-[#F4F6FA] ${padClass} ${
+                opt.mono ? "tnum" : ""
+              }`}
+            >
+              {opt.icon}
+              {opt.label}
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

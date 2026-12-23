@@ -67,6 +67,15 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/api/schema")
+def get_schema() -> dict[str, str]:
+    schema_path = ROOT / "docs" / "schema.sql"
+    return {
+        "path": "docs/schema.sql",
+        "sql": schema_path.read_text(encoding="utf-8") if schema_path.exists() else "",
+    }
+
+
 @app.get("/api/dashboard")
 def get_dashboard(
     date_from: str | None = Query(default=None),

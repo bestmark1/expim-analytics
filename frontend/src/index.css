@@ -6,18 +6,19 @@
 }
 
 :root {
-  /* CARBON INSTRUMENT surface tokens */
-  --bg-canvas: #08090c;
-  --bg-surface: #101217;
-  --bg-elevated: #161921;
-  --bg-subtle: #1d212b;
-  --border-hairline: rgba(255, 255, 255, 0.07);
+  /* Linear / Arc Graphite surface ladder (WCAG AA contrast) */
+  --bg-canvas: #13161c;
+  --bg-recessed: #0f1217;
+  --bg-surface: #1b1f27;
+  --bg-elevated: #232833;
+  --bg-track: #2a303e;
+  --border-hairline: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --edge-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --edge-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.24);
 
-  /* Emil Kowalski /animate exact motion curves */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Emil Kowalski /animate reference curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -25,11 +26,11 @@
   body {
     font-family: var(--font-sans);
     background-color: var(--bg-canvas);
-    color: #f5f7fa;
+    color: #f4f6fa;
   }
 }
 
-/* Tabular Manrope figures for all money & percentages — zero cash-register gaps */
+/* Tabular Manrope figures for all currency & percentages */
 .tnum {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums lining-nums;
@@ -42,134 +43,128 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Anodized carbon module surface */
+/* Anodized graphite surface */
 .carbon-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   box-shadow: var(--edge-sheen);
 }
 
-/* 1. Tactile press feedback (90ms press, 170ms release) */
+/* Tactile button press (140ms ease-out, compositor-only) */
 .btn-press {
   transition:
-    background-color 170ms var(--ease-spring),
-    border-color 170ms var(--ease-spring),
-    color 170ms var(--ease-spring),
-    transform 95ms var(--ease-out);
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    transform 140ms var(--ease-out);
 }
 
 .btn-press:active:not(:disabled) {
   transform: scale(0.97);
 }
 
-/* 2. Spring-sliding active pill */
-.pill-slider {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 1px 3px rgba(0, 0, 0, 0.45);
+/* Subtle press feedback on clickable metric / channel surfaces */
+.card-press {
   transition:
-    transform 240ms var(--ease-spring),
-    width 240ms var(--ease-spring),
-    opacity 160ms var(--ease-out);
+    background-color 150ms var(--ease-out),
+    transform 140ms var(--ease-out);
 }
 
-/* 3. 3-Tier Architectural Stagger Reveal */
+.card-press:active {
+  transform: scale(0.988);
+}
+
+/* GPU-only clip-path segmented switcher (zero layout width animation) */
+.clip-pill-layer {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  transition: clip-path 200ms var(--ease-out);
+}
+
+/* Single disciplined 3-tier page entrance (<300ms budget, non-uniform delays) */
 @keyframes tierReveal {
   from {
     opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes heroFocus {
-  from {
-    opacity: 0;
-    filter: blur(4px);
     transform: translateY(8px);
   }
   to {
     opacity: 1;
-    filter: blur(0);
     transform: translateY(0);
   }
 }
 
 .tier-reveal {
   opacity: 0;
-  animation: tierReveal 420ms var(--ease-out) forwards;
+  animation: tierReveal 240ms var(--ease-out) forwards;
 }
 
 .tier-delay-1 {
-  animation-delay: 65ms;
+  animation-delay: 45ms;
 }
 
 .tier-delay-2 {
-  animation-delay: 130ms;
+  animation-delay: 80ms;
 }
 
-.hero-focus {
-  animation: heroFocus 480ms var(--ease-out) both;
-}
-
-/* 4. Live morphing SVG Waterfall bars & connectors */
-.wf-rect {
-  transition:
-    y 360ms var(--ease-spring),
-    height 360ms var(--ease-spring),
-    fill 220ms var(--ease-out),
-    stroke 160ms var(--ease-out),
-    opacity 160ms var(--ease-out);
-}
-
-.wf-text {
-  transition:
-    y 360ms var(--ease-spring),
-    fill 180ms var(--ease-out),
-    opacity 160ms var(--ease-out);
-}
-
-.wf-connector {
-  transition:
-    y1 360ms var(--ease-spring),
-    y2 360ms var(--ease-spring),
-    opacity 200ms var(--ease-out);
-}
-
-@keyframes wfMountBar {
+/* Smooth masked crossfade when switching top-level portal sections */
+@keyframes viewCrossfade {
   from {
     opacity: 0;
-    transform: scaleY(0.08);
+    transform: translateY(4px);
+    filter: blur(2px);
   }
   to {
     opacity: 1;
-    transform: scaleY(1);
+    transform: translateY(0);
+    filter: blur(0);
   }
 }
 
-.wf-mount {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: wfMountBar 480ms var(--ease-out) both;
+.portal-view-enter {
+  animation: viewCrossfade 180ms var(--ease-out) both;
 }
 
-/* 5. Hover interactions gated strictly to fine pointer devices */
+/* Subtle opacity-only fade for ledger sub-tabs (fast & interruptible) */
+@keyframes subtleOpacity {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.tab-fade {
+  animation: subtleOpacity 120ms var(--ease-out) both;
+}
+
+/* Waterfall smooth opacity & stroke hover transitions (GPU) */
+.wf-bar-shape {
+  transition:
+    opacity 160ms var(--ease-out),
+    stroke 160ms var(--ease-out),
+    fill 180ms var(--ease-out);
+}
+
+.wf-label {
+  transition:
+    opacity 160ms var(--ease-out),
+    fill 160ms var(--ease-out);
+}
+
+/* Hover interactions strictly gated to fine pointer (mouse) devices */
 @media (hover: hover) and (pointer: fine) {
   .row-arrow {
     transition:
-      transform 170ms var(--ease-spring),
-      color 170ms var(--ease-spring);
+      transform 160ms var(--ease-out),
+      color 160ms var(--ease-out);
   }
   .group:hover .row-arrow {
     transform: translateX(4px);
-    color: #f5f7fa;
+    color: #f4f6fa;
   }
 
   .signal-row {
-    transition: background-color 160ms var(--ease-out);
+    transition: background-color 150ms var(--ease-out);
   }
   .signal-row > td:first-child {
     position: relative;
@@ -186,8 +181,8 @@
     opacity: 0;
     transform: scaleY(0.4);
     transition:
-      opacity 160ms var(--ease-out),
-      transform 180ms var(--ease-spring);
+      opacity 150ms var(--ease-out),
+      transform 160ms var(--ease-out);
   }
   .signal-row:hover > td:first-child::before {
     opacity: 1;
@@ -195,12 +190,12 @@
   }
 }
 
-/* 6. Background depth recede when slide-over drawer opens */
+/* Background depth recede when slide-over drawer opens */
 .canvas-shell {
   transform-origin: center top;
   transition:
-    transform 320ms var(--ease-out),
-    opacity 280ms var(--ease-out);
+    transform 300ms var(--ease-drawer),
+    opacity 240ms var(--ease-out);
 }
 
 .canvas-shell[data-receded="true"] {
@@ -208,125 +203,68 @@
   opacity: 0.72;
 }
 
-/* Drawer symmetric enter (320ms) & faster exit (220ms) */
+/* Drawer: iOS --ease-drawer on enter (300ms), crisp --ease-out on exit (180ms) */
 .drawer-backdrop {
   opacity: 0;
-  transition: opacity 220ms var(--ease-out);
+  transition: opacity 180ms var(--ease-out);
 }
 .drawer-backdrop[data-open="true"] {
   opacity: 1;
-  transition: opacity 300ms var(--ease-out);
+  transition: opacity 280ms var(--ease-out);
 }
 
 .drawer-panel {
   transform: translateX(100%);
-  transition: transform 220ms var(--ease-drawer);
+  transition: transform 180ms var(--ease-out);
 }
 .drawer-panel[data-open="true"] {
   transform: translateX(0);
-  transition: transform 320ms var(--ease-out);
+  transition: transform 300ms var(--ease-drawer);
 }
 
-/* Drawer FIFO bar sweep */
-@keyframes barSweep {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.fifo-sweep {
-  transform-origin: left center;
-  animation: barSweep 380ms var(--ease-out) both;
-}
-
-/* Compositor progress bars */
+/* GPU compositor-only progress bars (240ms) */
 .bar-scale {
   transform-origin: left center;
-  transition: transform 360ms var(--ease-spring);
+  transition:
+    transform 240ms var(--ease-out),
+    opacity 160ms var(--ease-out);
 }
 
-/* Proportional flex width morph for Ozon/WB channel split */
-.split-morph {
-  transition: width 380ms var(--ease-spring);
-}
-
-/* Sonner-style interruptible Toast */
+/* Sonner-standard interruptible toast (400ms ease, percent-based translateY) */
 .toast-shell {
   opacity: 0;
-  transform: translateY(14px) scale(0.98);
+  transform: translateY(100%);
   transition:
-    opacity 280ms var(--ease-out),
-    transform 280ms var(--ease-spring);
+    opacity 360ms ease,
+    transform 360ms ease;
 }
 .toast-shell[data-visible="true"] {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
 }
 
-/* Tab panel smooth switch */
-@keyframes tabSlide {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.tab-panel-enter {
-  animation: tabSlide 200ms var(--ease-out) both;
-}
-
-/* Delta flash ring on value update */
-.delta-up {
-  color: #4ade80 !important;
-  transition: color 220ms var(--ease-out);
-}
-.delta-down {
-  color: #fb7185 !important;
+/* Smooth color transition for live KPI delta flash (no !important snap) */
+.kpi-value {
   transition: color 220ms var(--ease-out);
 }
 
-/* Live indicator pulse */
-@keyframes subtlePulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-}
-.live-dot {
-  animation: subtlePulse 2.4s ease-in-out infinite;
-}
-
-/* Reduced motion: disable movement, preserve clear state changes */
+/* Reduced motion ships alongside motion: remove translation/blur/scale, preserve clarity */
 @media (prefers-reduced-motion: reduce) {
   .tier-reveal,
-  .hero-focus,
-  .wf-mount,
-  .tab-panel-enter,
-  .fifo-sweep,
-  .live-dot {
+  .tab-fade {
     opacity: 1;
-    filter: none;
     transform: none;
     animation: none;
   }
-  .pill-slider,
-  .wf-rect,
-  .wf-text,
-  .wf-connector,
+  .portal-view-enter {
+    animation: subtleOpacity 140ms ease both;
+  }
+  .clip-pill-layer,
   .bar-scale,
-  .split-morph,
-  .canvas-shell {
+  .canvas-shell,
+  .signal-row > td:first-child::before {
     transition: none;
+    transform: none;
   }
   .canvas-shell[data-receded="true"] {
     transform: none;
@@ -343,6 +281,7 @@
     transform: none;
   }
   .btn-press:active:not(:disabled),
+  .card-press:active,
   .group:hover .row-arrow {
     transform: none;
   }

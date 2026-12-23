@@ -1,7 +1,14 @@
 import { formatPct, formatRub } from "../format";
 import type { DashboardPayload, DrilldownTarget } from "../types";
 
-export type HoverHighlightKey = "revenue" | "cogs" | "commission" | "ads" | "logistics" | "profit" | null;
+export type HoverHighlightKey =
+  | "revenue"
+  | "cogs"
+  | "commission"
+  | "ads"
+  | "logistics"
+  | "profit"
+  | null;
 
 interface WaterfallStep {
   key: Exclude<HoverHighlightKey, null>;
@@ -33,6 +40,7 @@ export function PnlWaterfall({
   const afterAds = afterComm - ads;
   const afterLogi = afterAds - logistics;
 
+  // Tuned contrast specifically for #1B1F27 graphite surface (profit emerald is visual hero)
   const steps: WaterfallStep[] = [
     {
       key: "revenue",
@@ -40,8 +48,8 @@ export function PnlWaterfall({
       value: revenue,
       startYVal: 0,
       endYVal: revenue,
-      color: "#E5E9F0",
-      labelColor: "#F5F7FA",
+      color: "#CBD5E1",
+      labelColor: "#F4F6FA",
       metric: "revenue",
       isTotal: true,
     },
@@ -51,8 +59,8 @@ export function PnlWaterfall({
       value: -cogs,
       startYVal: revenue,
       endYVal: afterCogs,
-      color: "#475161",
-      labelColor: "#B3BCCB",
+      color: "#64748B",
+      labelColor: "#CBD5E1",
       metric: "cogs",
     },
     {
@@ -62,7 +70,7 @@ export function PnlWaterfall({
       startYVal: afterCogs,
       endYVal: afterComm,
       color: "#F43F5E",
-      labelColor: "#FB7185",
+      labelColor: "#FDA4AF",
       metric: "expenses",
     },
     {
@@ -72,7 +80,7 @@ export function PnlWaterfall({
       startYVal: afterComm,
       endYVal: afterAds,
       color: "#F59E0B",
-      labelColor: "#FBBF24",
+      labelColor: "#FCD34D",
       metric: "expenses",
     },
     {
@@ -92,18 +100,19 @@ export function PnlWaterfall({
       startYVal: 0,
       endYVal: net_profit,
       color: net_profit >= 0 ? "#22C55E" : "#F43F5E",
-      labelColor: net_profit >= 0 ? "#4ADE80" : "#FB7185",
+      labelColor: net_profit >= 0 ? "#4ADE80" : "#FDA4AF",
       metric: "net_profit",
       isTotal: true,
     },
   ];
 
+  // Compact vertical rhythm (212px) eliminates empty vertical void in Hero card
   const width = 680;
-  const height = 242;
-  const padTop = 36;
-  const padBottom = 42;
-  const padLeft = 10;
-  const padRight = 10;
+  const height = 212;
+  const padTop = 30;
+  const padBottom = 38;
+  const padLeft = 8;
+  const padRight = 8;
   const plotHeight = height - padTop - padBottom;
   const plotWidth = width - padLeft - padRight;
 
@@ -120,7 +129,7 @@ export function PnlWaterfall({
 
   if (revenue === 0 && cogs === 0 && summary.expenses_total === 0) {
     return (
-      <div className="flex h-[242px] items-center justify-center text-xs text-[#6B7280]">
+      <div className="flex h-[212px] items-center justify-center text-xs text-[#8B94A6]">
         За выбранный период нет продаж для построения P&L-каскада
       </div>
     );
@@ -129,27 +138,27 @@ export function PnlWaterfall({
   const hoveredStep = steps.find((st) => st.key === hoveredKey);
 
   return (
-    <div className="w-full" onMouseLeave={() => onHoverKey(null)}>
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <div className="w-full" onPointerLeave={() => onHoverKey(null)}>
+      <div className="mb-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="text-[13px] font-semibold tracking-[-0.01em] text-[#F5F7FA]">
+          <span className="text-sm font-semibold tracking-[-0.015em] text-[#F4F6FA]">
             Каскад прибыли
           </span>
-          <span className="text-xs text-[#6B7280]">от выручки к чистой прибыли</span>
+          <span className="text-xs text-[#8B94A6]">от выручки к чистой прибыли</span>
         </div>
-        <div className="tnum text-xs text-[#9CA3AF]">
+        <div className="tnum text-xs text-[#B8C0CE]">
           {hoveredStep ? (
             <span>
-              <strong className="font-semibold text-[#F5F7FA]">{hoveredStep.label}:</strong>{" "}
+              <strong className="font-semibold text-[#F4F6FA]">{hoveredStep.label}:</strong>{" "}
               {hoveredStep.isTotal || hoveredStep.value === 0
                 ? formatRub(hoveredStep.value)
                 : `−${formatRub(Math.abs(hoveredStep.value))}`}{" "}
-              <span className="text-[#6B7280]">
+              <span className="text-[#8B94A6]">
                 ({formatPct(revenue > 0 ? (Math.abs(hoveredStep.value) / revenue) * 100 : 0)})
               </span>
             </span>
           ) : (
-            <span className="text-[11px] text-[#5E6676]">Наведите или кликните по столбцу</span>
+            <span className="text-[11px] text-[#7D8698]">Клик по столбцу → расшифровка</span>
           )}
         </div>
       </div>
@@ -160,7 +169,6 @@ export function PnlWaterfall({
         role="img"
         aria-label="Интерактивный каскад формирования чистой прибыли"
       >
-        {/* Subtle horizontal reference lines */}
         {[0, 0.5].map((ratio) => (
           <line
             key={ratio}
@@ -168,21 +176,20 @@ export function PnlWaterfall({
             x2={width - padRight}
             y1={padTop + plotHeight * ratio}
             y2={padTop + plotHeight * ratio}
-            stroke="rgba(255,255,255,0.04)"
+            stroke="rgba(255,255,255,0.05)"
             strokeDasharray="2 4"
           />
         ))}
-        {/* Zero baseline */}
         <line
           x1={padLeft}
           x2={width - padRight}
           y1={zeroY}
           y2={zeroY}
-          stroke="rgba(255,255,255,0.14)"
+          stroke="rgba(255,255,255,0.16)"
           strokeWidth={1}
         />
 
-        {/* Smoothly morphing dashed connectors */}
+        {/* Bridge connectors */}
         {steps.slice(0, -1).map((step, i) => {
           const x1 = padLeft + i * slotW + (slotW + barW) / 2;
           const x2 = padLeft + (i + 1) * slotW + (slotW - barW) / 2;
@@ -198,19 +205,19 @@ export function PnlWaterfall({
               stroke="rgba(255,255,255,0.22)"
               strokeWidth={1}
               strokeDasharray="3 3"
-              className="wf-connector"
+              className="wf-label"
               style={{ opacity: dimmed ? 0.25 : 1 }}
             />
           );
         })}
 
-        {/* Bars */}
+        {/* Bars (GPU-animated transform via CSS) */}
         {steps.map((step, i) => {
           const x = padLeft + i * slotW + (slotW - barW) / 2;
           const y1 = yOf(step.startYVal);
           const y2 = yOf(step.endYVal);
           const rectY = Math.min(y1, y2);
-          const rectH = Math.max(Math.abs(y2 - y1), step.value === 0 ? 2 : 7);
+          const rectH = Math.max(Math.abs(y2 - y1), step.value === 0 ? 2 : 6);
           const centerX = x + barW / 2;
           const shareOfRev = revenue > 0 ? (Math.abs(step.value) / revenue) * 100 : 0;
           const isHovered = hoveredKey === step.key;
@@ -225,50 +232,47 @@ export function PnlWaterfall({
             <g
               key={step.key}
               className="cursor-pointer"
-              onMouseEnter={() => onHoverKey(step.key)}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") onHoverKey(step.key);
+              }}
               onClick={() => onSelectMetric(step.metric)}
             >
-              {/* Value label above bar (morphs vertically with bar) */}
               <text
                 x={centerX}
-                y={Math.max(14, rectY - 10)}
+                y={Math.max(13, rectY - 8)}
                 textAnchor="middle"
                 fill={step.labelColor}
-                className="wf-text"
+                className="wf-label"
                 style={{
                   fontFamily: "var(--font-sans)",
                   fontVariantNumeric: "tabular-nums",
                   fontSize: "12px",
                   fontWeight: 600,
-                  opacity: isDimmed ? 0.32 : 1,
+                  opacity: isDimmed ? 0.35 : 1,
                 }}
               >
                 {displayVal}
               </text>
 
-              {/* Main bar — sharp 4px architectural radius, morphs y/height smoothly */}
-              <g className="wf-mount" style={{ animationDelay: `${i * 55}ms` }}>
-                <rect
-                  x={x}
-                  y={rectY}
-                  width={barW}
-                  height={rectH}
-                  rx={4}
-                  fill={step.color}
-                  stroke={isHovered ? "rgba(255,255,255,0.65)" : "transparent"}
-                  strokeWidth={1}
-                  className="wf-rect"
-                  style={{ opacity: isDimmed ? 0.32 : 1 }}
-                />
-              </g>
+              <rect
+                x={x}
+                y={rectY}
+                width={barW}
+                height={rectH}
+                rx={3}
+                fill={step.color}
+                stroke={isHovered ? "rgba(255,255,255,0.7)" : "transparent"}
+                strokeWidth={1}
+                className="wf-bar-shape"
+                style={{ opacity: isDimmed ? 0.35 : 1 }}
+              />
 
-              {/* Bottom category label */}
               <text
                 x={centerX}
-                y={height - 18}
+                y={height - 17}
                 textAnchor="middle"
-                fill={isHovered ? "#F5F7FA" : "#9CA3AF"}
-                className="wf-text"
+                fill={isHovered ? "#F4F6FA" : "#B8C0CE"}
+                className="wf-label"
                 style={{
                   fontFamily: "var(--font-sans)",
                   fontSize: "12px",
@@ -279,24 +283,23 @@ export function PnlWaterfall({
                 {step.label}
               </text>
 
-              {/* Share of revenue micro-label */}
               <text
                 x={centerX}
-                y={height - 3}
+                y={height - 2}
                 textAnchor="middle"
-                fill="#5E6676"
-                className="wf-text"
+                fill="#7D8698"
+                className="wf-label"
                 style={{
                   fontFamily: "var(--font-sans)",
                   fontVariantNumeric: "tabular-nums",
                   fontSize: "11px",
-                  opacity: isDimmed ? 0.35 : 1,
+                  opacity: isDimmed ? 0.4 : 1,
                 }}
               >
                 {step.key === "revenue" ? "100%" : formatPct(shareOfRev)}
               </text>
 
-              {/* Full-column click/hover zone positioned cleanly below visible hit check */}
+              {/* Full-column pointer target */}
               <rect
                 x={padLeft + i * slotW + 2}
                 y={0}
