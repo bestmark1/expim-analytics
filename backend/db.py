@@ -96,21 +96,33 @@ def get_db_path() -> Path:
     env_path = os.environ.get("EXPIM_DB_PATH")
     if env_path:
         return Path(env_path)
+    # На Vercel файловая система кода read-only, для SQLite используется /tmp
+    if os.environ.get("VERCEL"):
+        return Path("/tmp/expim.db")
     return DEFAULT_DB_PATH
 
 
-def get_connection(db_path: Path | None = None) -> sqlite3.Connection:
+def get_connection(
+    db_path: Path | None = None, *, ensure_schema: bool = True
+) -> sqlite3.Connection:
     path = db_path or get_db_path()
     path.parent.mkdir(parents=True, exist_ok=True)
+    need_bootstrap = ensure_schema and (not path.exists() or path.stat().st_size == 0)
     conn = sqlite3.connect(str(path), isolation_level=None)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
+    if need_bootstrap:
+        conn.execute("PRAGMA journal_mode = WAL;")
+        conn.executescript(SCHEMA_SQL)
+        count = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+        if count == 0:
+            seed_expim_data(conn)
     return conn
 
 
 def init_db(db_path: Path | None = None, *, seed_if_empty: bool = True) -> Path:
     path = db_path or get_db_path()
-    conn = get_connection(path)
+    conn = get_connection(path, ensure_schema=False)
     try:
         conn.execute("PRAGMA journal_mode = WAL;")
         conn.executescript(SCHEMA_SQL)

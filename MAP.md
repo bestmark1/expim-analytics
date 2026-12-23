@@ -13,6 +13,7 @@
 - [frontend/](frontend/) — **Задание №2**: веб-дашборд руководителя на React + TypeScript + Vite + Tailwind CSS.
 - [tests/](tests/) — автотесты FIFO, golden-цифр EXPIM, фильтрации по периоду, заднечисленных поступлений, API, SQL и мутационные проверки.
 - [scripts/verify.py](scripts/verify.py) и [scripts/run.sh](scripts/run.sh) — локальный гейт фабрики (`ruff`, `pytest`, проверка SQL, ссылок `MAP.md`) и скрипт быстрого запуска.
+- [api/index.py](api/index.py), [vercel.json](vercel.json), [requirements.txt](requirements.txt) — конфигурация деплоя FastAPI + React на Vercel.
 - [herdr-adapter.toml](herdr-adapter.toml) — описание поверхностей и гейта проверки.
 - [BACKLOG.md](BACKLOG.md) и [HANDOFF.md](HANDOFF.md) — статусы срезов, результаты ревью и передача контекста.
 

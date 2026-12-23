@@ -19,13 +19,14 @@ import {
   DrilldownDrawer,
   type OperationMeta,
 } from "./components/Drawers";
+import { PnlWaterfall } from "./components/PnlWaterfall";
 
 type ActiveTab = "sales" | "purchases" | "sql";
 
 const EXPENSE_COLORS: Record<string, string> = {
-  commission: "#B5402B",
-  ads: "#D97724",
-  logistics: "#5B6E8A",
+  commission: "#C94A32",
+  ads: "#D9822B",
+  logistics: "#5E7699",
 };
 
 export default function App() {
@@ -149,172 +150,343 @@ export default function App() {
   }
 
   const s = data?.summary;
-  const topProduct = data?.by_product.find((p) => p.units_sold > 0);
+  const soldProducts = data?.by_product.filter((p) => p.units_sold > 0) ?? [];
+  const topProfitProduct = soldProducts[0];
+  const topMarginProduct =
+    soldProducts.length > 0
+      ? [...soldProducts].sort((a, b) => b.margin_pct - a.margin_pct)[0]
+      : undefined;
   const topExpense = data?.expense_breakdown[0];
 
-  // Нормализация полосы структуры выручки (корректно даже при убыточном периоде)
-  const bridgeTotal = s
-    ? Math.max(s.revenue, s.cogs + s.expenses_total + Math.max(0, s.net_profit))
-    : 0;
-  const cogsPct = s && bridgeTotal > 0 ? (s.cogs / bridgeTotal) * 100 : 0;
-  const expPct = s && bridgeTotal > 0 ? (s.expenses_total / bridgeTotal) * 100 : 0;
-  const profitPct = s && bridgeTotal > 0 ? (Math.max(0, s.net_profit) / bridgeTotal) * 100 : 0;
-
   return (
-    <div className="min-h-screen bg-[#F6F5F0] text-[#14181D]">
-      {/* Top Executive Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E3DFD5] bg-[#F6F5F0]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#14181D] text-sm font-extrabold tracking-tight text-[#F6F5F0]">
-              EX
+    <div className="min-h-screen bg-[#F4F1EA] text-[#101316]">
+      {/* =====================================================================
+          ZONE A: DEEP GRAPHITE EXECUTIVE COMMAND STAGE
+          ===================================================================== */}
+      <div className="bg-[#101316] text-[#F4F1EA]">
+        {/* Integrated Top Bar */}
+        <header className="border-b border-[#1E232A]">
+          <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 px-6 py-4">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded bg-[#F4F1EA] text-xs font-extrabold tracking-tight text-[#101316]">
+                EX
+              </div>
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <h1 className="text-sm font-bold tracking-tight text-[#F7F4ED]">
+                    EXPIM · Управленческий учёт
+                  </h1>
+                  {s && (
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                        s.balance_check_ok
+                          ? "bg-[#152820] text-[#5CE0A4]"
+                          : "bg-[#2E1917] text-[#F28572]"
+                      }`}
+                      title={`Общая складская сверка по всем площадкам с начала истории: Закупки ${formatRub(
+                        s.purchased_value_to_date
+                      )} = COGS ${formatRub(s.cogs_to_date)} + Остатки ${formatRub(
+                        s.inventory_value
+                      )}`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          s.balance_check_ok ? "bg-[#2EB67D]" : "bg-[#E0523C]"
+                        }`}
+                      />
+                      {s.balance_check_ok ? "FIFO баланс сошёлся" : "Расхождение баланса"}
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-[#838C99]">
+                  Ozon & Wildberries · P&L, партии FIFO и капитал в остатках
+                </p>
+              </div>
             </div>
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-base font-extrabold tracking-tight text-[#14181D]">
-                  EXPIM · Управленческий учёт
-                </h1>
-                {s && (
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                      s.balance_check_ok
-                        ? "bg-[#E8F5EF] text-[#0F6B4A]"
-                        : "bg-[#FBECE8] text-[#B5402B]"
-                    }`}
-                    title={`Общая складская сверка по всем площадкам с начала истории: Закупки ${formatRub(
-                      s.purchased_value_to_date
-                    )} = COGS ${formatRub(s.cogs_to_date)} + Остатки ${formatRub(
-                      s.inventory_value
-                    )}`}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDrawer("purchase")}
+                className="btn-press inline-flex items-center gap-1.5 rounded-md border border-[#2E3540] bg-[#171B20] px-3.5 py-2 text-xs font-semibold text-[#F4F1EA] hover:border-[#495261] hover:bg-[#1E232A]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Поступление
+              </button>
+              <button
+                type="button"
+                onClick={() => setDrawer("sale")}
+                className="btn-press inline-flex items-center gap-1.5 rounded-md bg-[#F4F1EA] px-3.5 py-2 text-xs font-bold text-[#101316] hover:bg-[#FFFFFF]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Продажа
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                title="Вернуть исходный набор данных из задания EXPIM"
+                className="btn-press inline-flex items-center gap-1.5 rounded-md border border-transparent px-2.5 py-2 text-xs font-medium text-[#8B94A1] hover:bg-[#1A1F26] hover:text-[#F4F1EA]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Сброс
+              </button>
+            </div>
+          </div>
+
+          {/* Sleek Filter Strip inside dark stage */}
+          <div className="border-t border-[#1A1F25] bg-[#14181D]">
+            <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-3 px-6 py-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#767F8D]">
+                  Период
+                </span>
+                <input
+                  type="date"
+                  aria-label="Дата начала периода"
+                  value={dateFrom}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                  className="num rounded border border-[#2A303B] bg-[#101316] px-2.5 py-1 text-xs text-[#EBE7DE] [color-scheme:dark] focus:border-[#7C8696] focus:outline-none"
+                />
+                <span className="text-[#565F6D]">—</span>
+                <input
+                  type="date"
+                  aria-label="Дата окончания периода"
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
+                  className="num rounded border border-[#2A303B] bg-[#101316] px-2.5 py-1 text-xs text-[#EBE7DE] [color-scheme:dark] focus:border-[#7C8696] focus:outline-none"
+                />
+                <div className="ml-1 flex items-center gap-1 rounded-md bg-[#101316] p-0.5">
+                  {[
+                    { label: "Весь период", from: "", to: "" },
+                    { label: "01.12–05.12", from: "2025-12-01", to: "2025-12-05" },
+                    { label: "06.12–07.12", from: "2025-12-06", to: "2025-12-07" },
+                  ].map((p) => {
+                    const active = dateFrom === p.from && dateTo === p.to;
+                    return (
+                      <button
+                        key={p.label}
+                        type="button"
+                        onClick={() => applyPreset(p.from, p.to)}
+                        className={`btn-press rounded px-2.5 py-1 text-[11px] font-semibold ${
+                          p.from ? "num" : ""
+                        } ${
+                          active
+                            ? "bg-[#262C35] text-[#F7F4ED]"
+                            : "text-[#8A93A0] hover:text-[#EBE7DE]"
+                        }`}
+                      >
+                        {p.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#767F8D]">
+                  Площадка
+                </span>
+                <div className="flex items-center gap-0.5 rounded-md bg-[#101316] p-0.5">
+                  {[
+                    { code: "all", label: "Все" },
+                    { code: "ozon", label: "Ozon" },
+                    { code: "wb", label: "Wildberries" },
+                  ].map((item) => (
+                    <button
+                      key={item.code}
+                      type="button"
+                      onClick={() => setMarketplace(item.code)}
+                      className={`btn-press rounded px-2.5 py-1 text-[11px] font-semibold ${
+                        marketplace === item.code
+                          ? "bg-[#262C35] text-[#F7F4ED]"
+                          : "text-[#8A93A0] hover:text-[#EBE7DE]"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Executive Hero: Net Profit + Interactive SVG P&L Waterfall */}
+        {data && s && (
+          <section className="reveal-section mx-auto max-w-[1380px] px-6 py-7">
+            <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+              {/* Left 5 cols: Hero Profit & 4 Hairline Metrics */}
+              <div className="flex flex-col justify-between lg:col-span-5">
+                <button
+                  type="button"
+                  onClick={() => setDrilldown({ kind: "metric", metric: "net_profit" })}
+                  className="group text-left focus-visible:outline-none"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8A93A0]">
+                      Чистая прибыль за период
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#5CE0A4] opacity-80 group-hover:opacity-100">
+                      формула <ChevronRight className="h-3 w-3" />
+                    </span>
+                  </div>
+
+                  <div className="mt-2 flex flex-wrap items-baseline gap-3.5">
+                    <span
+                      className={`num whitespace-nowrap text-[clamp(2.6rem,4vw,3.5rem)] font-semibold leading-none tracking-tight ${
+                        s.net_profit >= 0 ? "text-[#F7F4ED]" : "text-[#F28572]"
+                      }`}
+                    >
+                      {formatRub(s.net_profit)}
+                    </span>
+                    <span
+                      className={`num whitespace-nowrap rounded px-2.5 py-1 text-xs font-semibold ${
+                        s.net_profit >= 0
+                          ? "bg-[#152D23] text-[#5CE0A4]"
+                          : "bg-[#311A18] text-[#F28572]"
+                      }`}
+                    >
+                      маржа {formatPct(s.margin_pct)}
+                    </span>
+                  </div>
+                </button>
+
+                {/* 4 Tight Architectural Stat Cells */}
+                <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-[#222831] pt-5 sm:grid-cols-4 lg:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => setDrilldown({ kind: "metric", metric: "revenue" })}
+                    className="group text-left transition-opacity hover:opacity-100"
                   >
-                    <CheckCircle2 className="h-3 w-3" />
-                    {s.balance_check_ok ? "Баланс FIFO сошёлся" : "Расхождение баланса"}
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7B8492]">
+                      Выручка
+                    </div>
+                    <div className="num mt-1 whitespace-nowrap text-xl font-semibold text-[#F4F1EA] group-hover:underline">
+                      {formatRub(s.revenue)}
+                    </div>
+                    <div className="num mt-0.5 text-[11px] text-[#7B8492]">
+                      {s.units_sold} шт. реализовано
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setDrilldown({ kind: "metric", metric: "cogs" })}
+                    className="group text-left"
+                  >
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7B8492]">
+                      Себестоимость FIFO
+                    </div>
+                    <div className="num mt-1 whitespace-nowrap text-xl font-semibold text-[#C8CFD9] group-hover:underline">
+                      {formatRub(s.cogs)}
+                    </div>
+                    <div className="num mt-0.5 text-[11px] text-[#7B8492]">
+                      {s.revenue > 0 ? formatPct((s.cogs / s.revenue) * 100) : "0,0%"} от выручки
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setDrilldown({ kind: "metric", metric: "expenses" })}
+                    className="group text-left"
+                  >
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7B8492]">
+                      Расходы МП
+                    </div>
+                    <div className="num mt-1 whitespace-nowrap text-xl font-semibold text-[#F08873] group-hover:underline">
+                      {formatRub(s.expenses_total)}
+                    </div>
+                    <div className="num mt-0.5 text-[11px] text-[#7B8492]">
+                      {s.revenue > 0 ? formatPct((s.expenses_total / s.revenue) * 100) : "0,0%"} от
+                      выручки
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setDrilldown({ kind: "metric", metric: "inventory" })}
+                    className="group text-left"
+                  >
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7B8492]">
+                      Деньги в остатках
+                    </div>
+                    <div className="num mt-1 whitespace-nowrap text-xl font-semibold text-[#8BB6E8] group-hover:underline">
+                      {formatRub(s.inventory_value)}
+                    </div>
+                    <div className="num mt-0.5 text-[11px] text-[#7B8492]">
+                      {s.inventory_qty} шт. на {dateTo ? formatShortDate(dateTo) : "конец периода"}
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Right 7 cols: Interactive SVG P&L Waterfall */}
+              <div className="rounded-lg border border-[#222831] bg-[#14181D] p-5 lg:col-span-7">
+                <PnlWaterfall
+                  summary={s}
+                  onSelectMetric={(metric) => setDrilldown({ kind: "metric", metric })}
+                />
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Executive Morning Briefing Strip (bottom edge of dark stage) */}
+        {data && s && (
+          <div className="border-t border-[#1E232A] bg-[#0C0F12]">
+            <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-6 py-2.5 text-xs text-[#8D96A3]">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+                {topProfitProduct && (
+                  <span>
+                    Лидер прибыли:{" "}
+                    <strong className="font-semibold text-[#F4F1EA]">
+                      {topProfitProduct.product_name}
+                    </strong>{" "}
+                    <span
+                      className={`num ${
+                        topProfitProduct.net_profit >= 0 ? "text-[#5CE0A4]" : "text-[#F08873]"
+                      }`}
+                    >
+                      ({formatRub(topProfitProduct.net_profit)})
+                    </span>
+                  </span>
+                )}
+                {topMarginProduct && (
+                  <span>
+                    Лучшая маржа:{" "}
+                    <strong className="font-semibold text-[#F4F1EA]">
+                      {topMarginProduct.product_name}
+                    </strong>{" "}
+                    <span className="num text-[#5CE0A4]">
+                      ({formatPct(topMarginProduct.margin_pct)})
+                    </span>
+                  </span>
+                )}
+                {topExpense && topExpense.amount > 0 && (
+                  <span>
+                    Главная статья расходов:{" "}
+                    <strong className="font-semibold text-[#F4F1EA]">{topExpense.label}</strong>{" "}
+                    <span className="num text-[#F08873]">
+                      ({formatPct(topExpense.share_pct)} · {formatRub(topExpense.amount)})
+                    </span>
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#5C636E]">
-                Ozon & Wildberries · P&L, себестоимость FIFO и капитал в остатках
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setDrawer("purchase")}
-              className="btn-press inline-flex items-center gap-1.5 rounded-md border border-[#14181D] bg-white px-3.5 py-2 text-xs font-bold text-[#14181D] hover:bg-[#EFECE4]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Поступление
-            </button>
-            <button
-              type="button"
-              onClick={() => setDrawer("sale")}
-              className="btn-press inline-flex items-center gap-1.5 rounded-md bg-[#0F6B4A] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0B5339]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Продажа
-            </button>
-            <button
-              type="button"
-              onClick={handleReset}
-              title="Вернуть исходный набор данных из задания EXPIM"
-              className="btn-press inline-flex items-center gap-1.5 rounded-md border border-[#D8D3C7] bg-transparent px-3 py-2 text-xs font-semibold text-[#5C636E] hover:bg-white hover:text-[#14181D]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Сброс
-            </button>
-          </div>
-        </div>
-
-        {/* Filter Bar */}
-        <div className="border-t border-[#E8E4DA] bg-[#EFECE4]/60">
-          <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-6 py-2.5 text-xs">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold uppercase tracking-wider text-[#5C636E]">Период:</span>
-              <input
-                type="date"
-                aria-label="Дата начала периода"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="num rounded border border-[#D8D3C7] bg-white px-2.5 py-1 text-xs focus:border-[#14181D] focus:outline-none"
-              />
-              <span className="text-[#5C636E]">—</span>
-              <input
-                type="date"
-                aria-label="Дата окончания периода"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="num rounded border border-[#D8D3C7] bg-white px-2.5 py-1 text-xs focus:border-[#14181D] focus:outline-none"
-              />
-              <div className="ml-1 flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => applyPreset("", "")}
-                  className={`btn-press rounded px-2 py-1 font-semibold ${
-                    !dateFrom && !dateTo
-                      ? "bg-[#14181D] text-white"
-                      : "text-[#5C636E] hover:bg-white"
-                  }`}
-                >
-                  Весь период
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyPreset("2025-12-01", "2025-12-05")}
-                  className={`btn-press num rounded px-2 py-1 font-semibold ${
-                    dateFrom === "2025-12-01" && dateTo === "2025-12-05"
-                      ? "bg-[#14181D] text-white"
-                      : "text-[#5C636E] hover:bg-white"
-                  }`}
-                >
-                  01.12–05.12
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyPreset("2025-12-06", "2025-12-07")}
-                  className={`btn-press num rounded px-2 py-1 font-semibold ${
-                    dateFrom === "2025-12-06" && dateTo === "2025-12-07"
-                      ? "bg-[#14181D] text-white"
-                      : "text-[#5C636E] hover:bg-white"
-                  }`}
-                >
-                  06.12–07.12
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <span className="font-semibold uppercase tracking-wider text-[#5C636E]">
-                Площадка:
+              <span className="num text-[11px] text-[#68717F]">
+                Склад: закуплено {formatRub(s.purchased_value_to_date)} = COGS{" "}
+                {formatRub(s.cogs_to_date)} + остатки {formatRub(s.inventory_value)}
               </span>
-              {[
-                { code: "all", label: "Все" },
-                { code: "ozon", label: "Ozon" },
-                { code: "wb", label: "Wildberries" },
-              ].map((item) => (
-                <button
-                  key={item.code}
-                  type="button"
-                  onClick={() => setMarketplace(item.code)}
-                  className={`btn-press rounded px-2.5 py-1 font-semibold ${
-                    marketplace === item.code
-                      ? "bg-[#14181D] text-white"
-                      : "text-[#5C636E] hover:bg-white"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
             </div>
           </div>
-        </div>
-      </header>
+        )}
+      </div>
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-[1360px] space-y-6 px-6 py-6">
+      {/* =====================================================================
+          ZONE B: WARM PAPER ANALYTICAL LEDGER (Editorial Rules, Zero Box Bloat)
+          ===================================================================== */}
+      <main className="mx-auto max-w-[1380px] space-y-10 px-6 py-8">
         {error && (
-          <div className="rounded-md border border-[#F0C6BE] bg-[#FBECE8] px-4 py-3 text-sm text-[#992F1C]">
+          <div className="rounded-md border border-[#E9BEB6] bg-[#FBECE8] px-4 py-3 text-sm text-[#992F1C]">
             {error}
           </div>
         )}
@@ -327,297 +499,151 @@ export default function App() {
 
         {data && s ? (
           <>
-            {/* 1. Asymmetric Executive P&L Strip */}
-            <section className="reveal-section overflow-hidden rounded-lg border border-[#E3DFD5] bg-white">
-              <div className="grid grid-cols-1 divide-y divide-[#E3DFD5] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-                {/* Hero Net Profit */}
-                <button
-                  type="button"
-                  onClick={() => setDrilldown({ kind: "metric", metric: "net_profit" })}
-                  className="group flex flex-col justify-between bg-[#FAF9F5] p-6 text-left transition-colors duration-150 hover:bg-[#F3F1E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#14181D] lg:col-span-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#5C636E]">
-                      Чистая прибыль
-                    </span>
-                    <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#0F6B4A] opacity-80 group-hover:opacity-100">
-                      Детализация <ChevronRight className="row-hover-chevron h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                  <div className="mt-3 flex items-baseline gap-3">
-                    <span
-                      className={`num whitespace-nowrap text-4xl font-semibold tracking-tight ${
-                        s.net_profit >= 0 ? "text-[#0F6B4A]" : "text-[#B5402B]"
-                      }`}
-                    >
-                      {formatRub(s.net_profit)}
-                    </span>
-                    <span
-                      className={`num whitespace-nowrap rounded px-2 py-0.5 text-xs font-semibold ${
-                        s.net_profit >= 0
-                          ? "bg-[#E8F5EF] text-[#0F6B4A]"
-                          : "bg-[#FBECE8] text-[#B5402B]"
-                      }`}
-                    >
-                      маржа {formatPct(s.margin_pct)}
-                    </span>
-                  </div>
-                  {/* Proportional Revenue-to-Profit Bridge */}
-                  <div className="mt-4 space-y-2 border-t border-[#E8E4DA] pt-3">
-                    <div
-                      className="flex h-2 w-full overflow-hidden rounded-full bg-[#E8E4DA]"
-                      title={`Структура выручки: FIFO ${formatPct(cogsPct)} · Расходы МП ${formatPct(
-                        expPct
-                      )} · Прибыль ${formatPct(profitPct)}`}
-                    >
-                      <div style={{ width: `${cogsPct}%` }} className="bg-[#4B5563]" />
-                      <div style={{ width: `${expPct}%` }} className="bg-[#B5402B]" />
-                      <div style={{ width: `${profitPct}%` }} className="bg-[#0F6B4A]" />
-                    </div>
-                    <div className="num flex flex-wrap items-center justify-between gap-x-2 text-[11px] text-[#5C636E]">
-                      <span>
-                        {formatRub(s.revenue)} − {formatRub(s.cogs)} − {formatRub(s.expenses_total)}
-                      </span>
-                      <span className="text-[10px] text-[#7A818C]">FIFO · МП · Прибыль</span>
-                    </div>
-                  </div>
-                </button>
-
-                {/* Supporting 4 KPI columns */}
-                <div className="grid grid-cols-2 divide-x divide-y divide-[#E3DFD5] sm:grid-cols-4 sm:divide-y-0 lg:col-span-8">
-                  <button
-                    type="button"
-                    onClick={() => setDrilldown({ kind: "metric", metric: "revenue" })}
-                    className="group flex flex-col justify-between p-5 text-left transition-colors duration-150 hover:bg-[#FAF9F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#14181D]"
-                  >
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
-                      Выручка
-                    </span>
-                    <div className="num mt-3 whitespace-nowrap text-2xl font-semibold text-[#14181D]">
-                      {formatRub(s.revenue)}
-                    </div>
-                    <div className="mt-3 flex items-center justify-between text-xs text-[#5C636E]">
-                      <span className="num">{s.units_sold} шт. продано</span>
-                      <ChevronRight className="row-hover-chevron h-3.5 w-3.5 text-[#9AA0A8]" />
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setDrilldown({ kind: "metric", metric: "cogs" })}
-                    className="group flex flex-col justify-between p-5 text-left transition-colors duration-150 hover:bg-[#FAF9F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#14181D]"
-                  >
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
-                      Себестоимость FIFO
-                    </span>
-                    <div className="num mt-3 whitespace-nowrap text-2xl font-semibold text-[#14181D]">
-                      {formatRub(s.cogs)}
-                    </div>
-                    <div className="mt-3 flex items-center justify-between text-xs text-[#5C636E]">
-                      <span className="num">
-                        {s.revenue > 0 ? formatPct((s.cogs / s.revenue) * 100) : "0,0%"} от выручки
-                      </span>
-                      <ChevronRight className="row-hover-chevron h-3.5 w-3.5 text-[#9AA0A8]" />
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setDrilldown({ kind: "metric", metric: "expenses" })}
-                    className="group flex flex-col justify-between p-5 text-left transition-colors duration-150 hover:bg-[#FAF9F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#14181D]"
-                  >
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
-                      Расходы МП
-                    </span>
-                    <div className="num mt-3 whitespace-nowrap text-2xl font-semibold text-[#B5402B]">
-                      {formatRub(s.expenses_total)}
-                    </div>
-                    <div className="mt-3 flex items-center justify-between text-xs text-[#5C636E]">
-                      <span className="num">
-                        {s.revenue > 0 ? formatPct((s.expenses_total / s.revenue) * 100) : "0,0%"}{" "}
-                        от выручки
-                      </span>
-                      <ChevronRight className="row-hover-chevron h-3.5 w-3.5 text-[#9AA0A8]" />
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setDrilldown({ kind: "metric", metric: "inventory" })}
-                    className="group flex flex-col justify-between p-5 text-left transition-colors duration-150 hover:bg-[#FAF9F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#14181D]"
-                  >
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#5C636E]">
-                      Деньги в остатках
-                    </span>
-                    <div className="num mt-3 whitespace-nowrap text-2xl font-semibold text-[#2C4D75]">
-                      {formatRub(s.inventory_value)}
-                    </div>
-                    <div className="mt-3 flex items-center justify-between text-xs text-[#5C636E]">
-                      <span className="num">
-                        {s.inventory_qty} шт. на{" "}
-                        {dateTo ? formatShortDate(dateTo) : "конец периода"}
-                      </span>
-                      <ChevronRight className="row-hover-chevron h-3.5 w-3.5 text-[#9AA0A8]" />
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              {/* Executive Morning Briefing Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 border-t border-[#E3DFD5] bg-[#FAF9F5] px-6 py-2.5 text-xs text-[#5C636E]">
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-                  {topProduct && (
-                    <span>
-                      Лидер прибыли:{" "}
-                      <strong className="font-bold text-[#14181D]">
-                        {topProduct.product_name}
-                      </strong>{" "}
-                      <span
-                        className={`num ${
-                          topProduct.net_profit >= 0 ? "text-[#0F6B4A]" : "text-[#B5402B]"
-                        }`}
-                      >
-                        ({formatRub(topProduct.net_profit)} · {formatPct(topProduct.margin_pct)})
-                      </span>
-                    </span>
-                  )}
-                  {topExpense && topExpense.amount > 0 && (
-                    <span>
-                      Главная статья расходов:{" "}
-                      <strong className="font-bold text-[#14181D]">{topExpense.label}</strong>{" "}
-                      <span className="num text-[#B5402B]">
-                        ({formatPct(topExpense.share_pct)} · {formatRub(topExpense.amount)})
-                      </span>
-                    </span>
-                  )}
-                </div>
-                <span className="num text-[11px] text-[#5C636E]">
-                  Нажмите на любую цифру или строку для расшифровки
-                </span>
-              </div>
-            </section>
-
-            {/* 2. Analytical 2-Column Grid */}
-            <section className="reveal-section reveal-delay-1 grid grid-cols-1 gap-6 lg:grid-cols-12">
-              {/* Left Column (7 cols): Products & Marketplaces */}
-              <div className="space-y-6 lg:col-span-7">
-                {/* Product Profitability */}
-                <div className="rounded-lg border border-[#E3DFD5] bg-white">
-                  <div className="flex items-center justify-between border-b border-[#EFECE4] px-5 py-4">
+            {/* Analytical 2-Column Editorial Grid */}
+            <section className="reveal-section reveal-delay-1 grid grid-cols-1 gap-10 lg:grid-cols-12">
+              {/* Left 7 cols: Products + Marketplaces */}
+              <div className="space-y-10 lg:col-span-7">
+                {/* 1. Product Profitability (Rule-based Editorial Table with Margin Bars) */}
+                <div>
+                  <div className="flex items-baseline justify-between border-b-2 border-[#101316] pb-2.5">
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="h-4 w-4 text-[#0F6B4A]" />
-                      <h2 className="text-sm font-bold text-[#14181D]">
+                      <TrendingUp className="h-4 w-4 text-[#0E6B47]" />
+                      <h2 className="text-sm font-extrabold uppercase tracking-[0.06em] text-[#101316]">
                         Прибыльность по товарам
                       </h2>
                     </div>
-                    <span className="text-xs text-[#5C636E]">
+                    <span className="text-xs text-[#646B75]">
                       Клик по строке → SKU и партии FIFO
                     </span>
                   </div>
-                  <div className="overflow-x-auto">
+
+                  <div className="overflow-x-auto bg-[#FBF9F5] border-x border-b border-[#DED9CE]">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#EFECE4] bg-[#FAF9F5] text-[11px] font-semibold uppercase tracking-wider text-[#5C636E]">
-                          <th className="px-5 py-2.5">Товар / Маппинг</th>
+                        <tr className="border-b border-[#DED9CE] bg-[#EFECE3]/70 text-[10px] font-bold uppercase tracking-[0.1em] text-[#5C636E]">
+                          <th className="px-4 py-2.5">Товар / Маппинг</th>
                           <th className="px-3 py-2.5 text-right">Продано</th>
                           <th className="px-3 py-2.5 text-right">Выручка</th>
                           <th className="px-3 py-2.5 text-right">FIFO</th>
                           <th className="px-3 py-2.5 text-right">Расходы</th>
-                          <th className="px-3 py-2.5 text-right">Прибыль</th>
-                          <th className="px-5 py-2.5 text-right">В остатке</th>
+                          <th className="px-3 py-2.5 text-right">Прибыль / Маржа</th>
+                          <th className="px-4 py-2.5 text-right">Остаток</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EFECE4]">
-                        {data.by_product.map((p) => (
-                          <tr
-                            key={p.product_id}
-                            onClick={() =>
-                              setDrilldown({ kind: "product", productId: p.product_id })
-                            }
-                            className="group cursor-pointer transition-colors duration-150 hover:bg-[#FAF9F5]"
-                          >
-                            <td className="px-5 py-3.5">
-                              <div className="flex items-center gap-2">
-                                <span className="font-bold text-[#14181D]">{p.product_name}</span>
-                                <span className="num text-[10px] text-[#7A818C]">
-                                  {p.internal_sku}
-                                </span>
-                              </div>
-                              <div className="num mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[10px] text-[#5C636E]">
-                                {p.sku_mappings.map((m) => (
-                                  <span
-                                    key={`${m.marketplace_code}-${m.external_sku}`}
-                                    className="inline-flex items-center gap-1"
-                                  >
-                                    <span
-                                      className={`h-1.5 w-1.5 rounded-full ${
-                                        m.marketplace_code === "ozon"
-                                          ? "bg-[#005BFF]"
-                                          : "bg-[#921B7E]"
-                                      }`}
-                                    />
-                                    {m.external_sku}
+                      <tbody className="divide-y divide-[#E7E3D9]">
+                        {data.by_product.map((p) => {
+                          const marginScale = Math.min(1, Math.max(0, p.margin_pct / 50));
+                          return (
+                            <tr
+                              key={p.product_id}
+                              onClick={() =>
+                                setDrilldown({ kind: "product", productId: p.product_id })
+                              }
+                              className="group cursor-pointer transition-colors duration-150 hover:bg-[#F3EFE6]"
+                            >
+                              <td className="px-4 py-3.5">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-bold text-[#101316]">{p.product_name}</span>
+                                  <span className="num text-[10px] text-[#7D848F]">
+                                    {p.internal_sku}
                                   </span>
-                                ))}
-                              </div>
-                            </td>
-                            <td className="num whitespace-nowrap px-3 py-3.5 text-right">
-                              {p.units_sold} шт
-                            </td>
-                            <td className="num whitespace-nowrap px-3 py-3.5 text-right font-medium">
-                              {formatRub(p.revenue)}
-                            </td>
-                            <td className="num whitespace-nowrap px-3 py-3.5 text-right text-[#5C636E]">
-                              {formatRub(p.cogs)}
-                            </td>
-                            <td className="num whitespace-nowrap px-3 py-3.5 text-right text-[#B5402B]">
-                              {formatRub(p.expenses_total)}
-                            </td>
-                            <td className="num whitespace-nowrap px-3 py-3.5 text-right">
-                              <div
-                                className={`font-bold ${
-                                  p.net_profit >= 0 ? "text-[#0F6B4A]" : "text-[#B5402B]"
-                                }`}
-                              >
-                                {formatRub(p.net_profit)}
-                              </div>
-                              <div className="text-[11px] text-[#5C636E]">
-                                {formatPct(p.margin_pct)}
-                              </div>
-                            </td>
-                            <td className="num whitespace-nowrap px-5 py-3.5 text-right">
-                              <div className="flex items-center justify-end gap-1.5">
-                                <div>
-                                  <div className="font-semibold text-[#2C4D75]">
-                                    {formatRub(p.inventory_value)}
-                                  </div>
-                                  <div className="text-[11px] text-[#5C636E]">
-                                    {p.inventory_qty} шт
-                                  </div>
                                 </div>
-                                <ChevronRight className="row-hover-chevron h-3.5 w-3.5 text-[#9AA0A8]" />
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
+                                <div className="num mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[10px] text-[#5C636E]">
+                                  {p.sku_mappings.map((m) => (
+                                    <span
+                                      key={`${m.marketplace_code}-${m.external_sku}`}
+                                      className="inline-flex items-center gap-1"
+                                    >
+                                      <span
+                                        className={`h-1.5 w-1.5 rounded-full ${
+                                          m.marketplace_code === "ozon"
+                                            ? "bg-[#005BFF]"
+                                            : "bg-[#921B7E]"
+                                        }`}
+                                      />
+                                      {m.external_sku}
+                                    </span>
+                                  ))}
+                                </div>
+                              </td>
+                              <td className="num whitespace-nowrap px-3 py-3.5 text-right">
+                                {p.units_sold} шт
+                              </td>
+                              <td className="num whitespace-nowrap px-3 py-3.5 text-right font-semibold">
+                                {formatRub(p.revenue)}
+                              </td>
+                              <td className="num whitespace-nowrap px-3 py-3.5 text-right text-[#5C636E]">
+                                {formatRub(p.cogs)}
+                              </td>
+                              <td className="num whitespace-nowrap px-3 py-3.5 text-right text-[#B83E28]">
+                                {formatRub(p.expenses_total)}
+                              </td>
+                              <td className="num whitespace-nowrap px-3 py-3.5 text-right">
+                                <div
+                                  className={`font-bold ${
+                                    p.net_profit >= 0 ? "text-[#0E6B47]" : "text-[#B83E28]"
+                                  }`}
+                                >
+                                  {formatRub(p.net_profit)}
+                                </div>
+                                <div className="mt-1 flex items-center justify-end gap-1.5">
+                                  <div className="h-1 w-12 overflow-hidden rounded-full bg-[#E5E1D7]">
+                                    <div
+                                      className={`bar-scale h-full w-full rounded-full ${
+                                        p.net_profit >= 0 ? "bg-[#0E6B47]" : "bg-[#B83E28]"
+                                      }`}
+                                      style={{ transform: `scaleX(${marginScale})` }}
+                                    />
+                                  </div>
+                                  <span className="text-[10px] text-[#5C636E]">
+                                    {formatPct(p.margin_pct)}
+                                  </span>
+                                </div>
+                              </td>
+                              <td className="num whitespace-nowrap px-4 py-3.5 text-right">
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <div>
+                                    <div className="font-semibold text-[#234A78]">
+                                      {formatRub(p.inventory_value)}
+                                    </div>
+                                    <div className="text-[10px] text-[#5C636E]">
+                                      {p.inventory_qty} шт
+                                    </div>
+                                  </div>
+                                  <ChevronRight className="row-hover-chevron h-3.5 w-3.5 text-[#9AA0A8]" />
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
                 </div>
 
-                {/* Marketplaces Comparison */}
-                <div className="rounded-lg border border-[#E3DFD5] bg-white">
-                  <div className="flex items-center justify-between border-b border-[#EFECE4] px-5 py-4">
-                    <h2 className="text-sm font-bold text-[#14181D]">
-                      Сравнение маркетплейсов (Ozon vs Wildberries)
+                {/* 2. Marketplace Unit-Economics Comparison */}
+                <div>
+                  <div className="flex items-baseline justify-between border-b-2 border-[#101316] pb-2.5">
+                    <h2 className="text-sm font-extrabold uppercase tracking-[0.06em] text-[#101316]">
+                      Площадки: Ozon vs Wildberries
                     </h2>
-                    <span className="text-xs text-[#5C636E]">
-                      Выручка, нагрузка расходов и маржа
+                    <span className="text-xs text-[#646B75]">
+                      Структура каждого рубля выручки по каналу
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 divide-y divide-[#EFECE4] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+
+                  <div className="grid grid-cols-1 divide-y divide-[#DED9CE] border-x border-b border-[#DED9CE] bg-[#FBF9F5] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
                     {data.by_marketplace.map((mp) => {
                       const isOzon = mp.marketplace_code === "ozon";
+                      const denom = Math.max(
+                        mp.revenue,
+                        mp.cogs + mp.expenses_total + Math.max(0, mp.net_profit),
+                        1
+                      );
+                      const mpCogsW = (mp.cogs / denom) * 100;
+                      const mpExpW = (mp.expenses_total / denom) * 100;
+                      const mpProfitW = (Math.max(0, mp.net_profit) / denom) * 100;
+
                       return (
                         <button
                           key={mp.marketplace_code}
@@ -628,11 +654,11 @@ export default function App() {
                               marketplaceCode: mp.marketplace_code,
                             })
                           }
-                          className="group p-5 text-left transition-colors duration-150 hover:bg-[#FAF9F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#14181D]"
+                          className="group p-5 text-left transition-colors duration-150 hover:bg-[#F3EFE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#101316]"
                         >
                           <div className="flex items-center justify-between">
                             <span
-                              className={`inline-flex items-center gap-1.5 text-sm font-extrabold ${
+                              className={`inline-flex items-center gap-2 text-sm font-extrabold ${
                                 isOzon ? "text-[#005BFF]" : "text-[#921B7E]"
                               }`}
                             >
@@ -643,46 +669,70 @@ export default function App() {
                               />
                               {mp.marketplace_name}
                             </span>
-                            <span className="num inline-flex items-center gap-1 text-xs text-[#5C636E]">
-                              доля выручки {formatPct(mp.revenue_share_pct)}
+                            <span className="num inline-flex items-center gap-1 text-[11px] font-medium text-[#5C636E]">
+                              доля {formatPct(mp.revenue_share_pct)}
                               <ChevronRight className="row-hover-chevron h-3.5 w-3.5 text-[#9AA0A8]" />
                             </span>
                           </div>
 
-                          <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+                          <div className="mt-4 flex items-baseline justify-between gap-4">
                             <div>
-                              <div className="text-[#5C636E]">Выручка</div>
-                              <div className="num mt-0.5 whitespace-nowrap text-base font-bold text-[#14181D]">
+                              <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#646B75]">
+                                Выручка
+                              </div>
+                              <div className="num mt-0.5 whitespace-nowrap text-xl font-bold text-[#101316]">
                                 {formatRub(mp.revenue)}
                               </div>
                             </div>
-                            <div>
-                              <div className="text-[#5C636E]">Чистая прибыль</div>
+                            <div className="text-right">
+                              <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#646B75]">
+                                Чистая прибыль
+                              </div>
                               <div
-                                className={`num mt-0.5 whitespace-nowrap text-base font-bold ${
-                                  mp.net_profit >= 0 ? "text-[#0F6B4A]" : "text-[#B5402B]"
+                                className={`num mt-0.5 whitespace-nowrap text-xl font-bold ${
+                                  mp.net_profit >= 0 ? "text-[#0E6B47]" : "text-[#B83E28]"
                                 }`}
                               >
-                                {formatRub(mp.net_profit)}{" "}
-                                <span className="text-xs font-medium">
-                                  ({formatPct(mp.margin_pct)})
-                                </span>
+                                {formatRub(mp.net_profit)}
                               </div>
                             </div>
                           </div>
 
-                          <div className="mt-3.5 border-t border-[#EFECE4] pt-3 text-[11px] text-[#5C636E]">
-                            <div className="flex justify-between">
-                              <span>Расходы МП ({formatPct(mp.expense_ratio_pct)} от выручки)</span>
-                              <span className="num whitespace-nowrap font-semibold text-[#B5402B]">
-                                {formatRub(mp.expenses_total)}
+                          {/* Channel Unit-Economics Stack Bar */}
+                          <div className="mt-3.5">
+                            <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#E5E1D7]">
+                              <div
+                                style={{ width: `${mpCogsW}%` }}
+                                className="bg-[#646E7D]"
+                                title={`FIFO: ${formatRub(mp.cogs)}`}
+                              />
+                              <div
+                                style={{ width: `${mpExpW}%` }}
+                                className="bg-[#C94A32]"
+                                title={`Расходы МП: ${formatRub(mp.expenses_total)}`}
+                              />
+                              <div
+                                style={{ width: `${mpProfitW}%` }}
+                                className="bg-[#0E6B47]"
+                                title={`Прибыль: ${formatRub(mp.net_profit)}`}
+                              />
+                            </div>
+                            <div className="num mt-1.5 flex justify-between text-[10px] text-[#5C636E]">
+                              <span>Расходы: {formatPct(mp.expense_ratio_pct)}</span>
+                              <span
+                                className={`font-semibold ${
+                                  mp.net_profit >= 0 ? "text-[#0E6B47]" : "text-[#B83E28]"
+                                }`}
+                              >
+                                Маржа: {formatPct(mp.margin_pct)}
                               </span>
                             </div>
-                            <div className="num mt-1 flex gap-3 text-[10px]">
-                              <span>Ком: {formatRub(mp.commission)}</span>
-                              <span>Лог: {formatRub(mp.logistics)}</span>
-                              <span>Рекл: {formatRub(mp.ads)}</span>
-                            </div>
+                          </div>
+
+                          <div className="num mt-3 flex justify-between border-t border-[#E7E3D9] pt-2.5 text-[10px] text-[#5C636E]">
+                            <span>Ком: {formatRub(mp.commission)}</span>
+                            <span>Лог: {formatRub(mp.logistics)}</span>
+                            <span>Рекл: {formatRub(mp.ads)}</span>
                           </div>
                         </button>
                       );
@@ -691,74 +741,85 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Right Column (5 cols): Expenses Breakdown & FIFO Lots */}
-              <div className="space-y-6 lg:col-span-5">
-                {/* Expense Structure */}
-                <div className="rounded-lg border border-[#E3DFD5] bg-white p-5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-bold text-[#14181D]">Где самые высокие расходы</h2>
-                    <span className="num whitespace-nowrap text-xs font-bold text-[#B5402B]">
+              {/* Right 5 cols: Expense Pressure & FIFO Stock Batches */}
+              <div className="space-y-10 lg:col-span-5">
+                {/* 3. Where Expenses Hurt Most */}
+                <div>
+                  <div className="flex items-baseline justify-between border-b-2 border-[#101316] pb-2.5">
+                    <h2 className="text-sm font-extrabold uppercase tracking-[0.06em] text-[#101316]">
+                      Где самые высокие расходы
+                    </h2>
+                    <span className="num whitespace-nowrap text-sm font-bold text-[#B83E28]">
                       {formatRub(s.expenses_total)}
                     </span>
                   </div>
 
-                  {/* Proportional Stacked Bar */}
-                  <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-[#EFECE4]">
-                    {data.expense_breakdown.map((item) => (
-                      <div
-                        key={item.category}
-                        style={{
-                          width: `${item.share_pct}%`,
-                          backgroundColor: EXPENSE_COLORS[item.category] ?? "#5C636E",
-                        }}
-                        title={`${item.label}: ${formatRub(item.amount)} (${formatPct(
-                          item.share_pct
-                        )})`}
-                      />
-                    ))}
-                  </div>
+                  <div className="border-x border-b border-[#DED9CE] bg-[#FBF9F5] p-5">
+                    {/* Proportional Stacked Bar */}
+                    <div className="flex h-3 w-full overflow-hidden rounded-sm bg-[#E5E1D7]">
+                      {data.expense_breakdown.map((item) => (
+                        <div
+                          key={item.category}
+                          style={{
+                            width: `${item.share_pct}%`,
+                            backgroundColor: EXPENSE_COLORS[item.category] ?? "#5C636E",
+                          }}
+                          title={`${item.label}: ${formatRub(item.amount)} (${formatPct(
+                            item.share_pct
+                          )})`}
+                        />
+                      ))}
+                    </div>
 
-                  <div className="mt-4 space-y-3">
-                    {data.expense_breakdown.map((item) => (
-                      <div key={item.category} className="flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="h-2.5 w-2.5 rounded-sm"
-                            style={{
-                              backgroundColor: EXPENSE_COLORS[item.category] ?? "#5C636E",
-                            }}
-                          />
-                          <span className="font-medium text-[#14181D]">{item.label}</span>
+                    <div className="mt-4 divide-y divide-[#EBE7DE]">
+                      {data.expense_breakdown.map((item) => (
+                        <div
+                          key={item.category}
+                          className="flex items-center justify-between py-2.5 text-xs first:pt-0 last:pb-0"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span
+                              className="h-2.5 w-2.5 rounded-[2px]"
+                              style={{
+                                backgroundColor: EXPENSE_COLORS[item.category] ?? "#5C636E",
+                              }}
+                            />
+                            <div>
+                              <div className="font-semibold text-[#101316]">{item.label}</div>
+                              <div className="num text-[10px] text-[#646B75]">
+                                {formatPct(item.pct_of_revenue)} от выручки
+                              </div>
+                            </div>
+                          </div>
+                          <div className="num text-right">
+                            <div className="whitespace-nowrap font-bold text-[#101316]">
+                              {formatRub(item.amount)}
+                            </div>
+                            <div className="text-[10px] text-[#646B75]">
+                              {formatPct(item.share_pct)} расходов
+                            </div>
+                          </div>
                         </div>
-                        <div className="num flex items-center gap-3">
-                          <span className="text-[#5C636E]">{formatPct(item.share_pct)}</span>
-                          <span className="w-20 whitespace-nowrap text-right font-semibold text-[#14181D]">
-                            {formatRub(item.amount)}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 </div>
 
-                {/* FIFO Inventory Batches */}
-                <div className="rounded-lg border border-[#E3DFD5] bg-white p-5">
-                  <div className="flex items-center justify-between">
+                {/* 4. FIFO Inventory Lots */}
+                <div>
+                  <div className="flex items-baseline justify-between border-b-2 border-[#101316] pb-2.5">
                     <div className="flex items-center gap-2">
-                      <Package className="h-4 w-4 text-[#2C4D75]" />
-                      <h2 className="text-sm font-bold text-[#14181D]">
-                        Товарные остатки по партиям FIFO
+                      <Package className="h-4 w-4 text-[#234A78]" />
+                      <h2 className="text-sm font-extrabold uppercase tracking-[0.06em] text-[#101316]">
+                        Остатки по партиям FIFO
                       </h2>
                     </div>
-                    <span className="num whitespace-nowrap text-xs font-bold text-[#2C4D75]">
+                    <span className="num whitespace-nowrap text-sm font-bold text-[#234A78]">
                       {formatRub(s.inventory_value)}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#5C636E]">
-                    Показывает, какие закупочные партии списаны, а какие заморожены на складе.
-                  </p>
 
-                  <div className="mt-4 space-y-3">
+                  <div className="divide-y divide-[#E7E3D9] border-x border-b border-[#DED9CE] bg-[#FBF9F5]">
                     {data.inventory_batches.map((b) => {
                       const remainingRatio =
                         b.initial_qty > 0 ? b.remaining_qty / b.initial_qty : 0;
@@ -766,36 +827,32 @@ export default function App() {
                       return (
                         <div
                           key={b.id}
-                          className={`rounded-md border px-3.5 py-3 text-xs ${
-                            depleted
-                              ? "border-[#EFECE4] bg-[#FAF9F5] opacity-70"
-                              : "border-[#E3DFD5] bg-white"
-                          }`}
+                          className={`px-5 py-3.5 text-xs ${depleted ? "opacity-60" : ""}`}
                         >
                           <div className="flex items-center justify-between">
                             <div>
-                              <span className="font-bold text-[#14181D]">{b.product_name}</span>
-                              <span className="num ml-2 text-[#5C636E]">
-                                Партия #{b.id} от {formatShortDate(b.purchase_date)}
+                              <span className="font-bold text-[#101316]">{b.product_name}</span>
+                              <span className="num ml-2 text-[11px] text-[#646B75]">
+                                #{b.id} · {formatShortDate(b.purchase_date)}
                               </span>
                             </div>
                             <span
                               className={`num whitespace-nowrap font-bold ${
-                                depleted ? "text-[#5C636E]" : "text-[#2C4D75]"
+                                depleted ? "text-[#646B75]" : "text-[#234A78]"
                               }`}
                             >
                               {formatRub(b.remaining_value)}
                             </span>
                           </div>
 
-                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE4]">
+                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E5E1D7]">
                             <div
-                              className="bar-scale h-full w-full rounded-full bg-[#2C4D75]"
+                              className="bar-scale h-full w-full rounded-full bg-[#234A78]"
                               style={{ transform: `scaleX(${remainingRatio})` }}
                             />
                           </div>
 
-                          <div className="num mt-1.5 flex items-center justify-between text-[11px] text-[#5C636E]">
+                          <div className="num mt-1.5 flex items-center justify-between text-[11px] text-[#646B75]">
                             <span>
                               Закупка: {b.initial_qty} шт × {formatRub(b.unit_cost)}
                             </span>
@@ -813,44 +870,14 @@ export default function App() {
               </div>
             </section>
 
-            {/* 3. Operations & Audit Ledger */}
-            <section className="reveal-section reveal-delay-2 rounded-lg border border-[#E3DFD5] bg-white">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3DFD5] px-5 py-3">
+            {/* Operations & SQL Audit Ledger */}
+            <section className="reveal-section reveal-delay-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#101316] pb-3">
                 {/* Recipe: Tab indicator with clip-path color transition */}
-                <div
-                  ref={tabsContainerRef}
-                  className="relative inline-flex items-center rounded-md bg-[#F6F5F0] p-1"
-                >
-                  {(
-                    [
-                      { id: "sales", label: `Продажи и FIFO (${data.sales.length})`, Icon: Layers },
-                      {
-                        id: "purchases",
-                        label: `Поступления (${data.purchases.length})`,
-                        Icon: Database,
-                      },
-                      { id: "sql", label: "SQL-отчёт", Icon: Code2 },
-                    ] as const
-                  ).map(({ id, label, Icon }) => (
-                    <button
-                      key={id}
-                      ref={(el) => {
-                        tabButtonRefs.current[id] = el;
-                      }}
-                      type="button"
-                      onClick={() => setActiveTab(id)}
-                      className="btn-press inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold text-[#5C636E] hover:text-[#14181D]"
-                    >
-                      <Icon className="h-3.5 w-3.5" />
-                      {label}
-                    </button>
-                  ))}
-
-                  {/* Clipped active-state duplicate synced in one compositor pass */}
+                <div className="inline-flex rounded-md border border-[#DED9CE] bg-[#EFECE3]">
                   <div
-                    aria-hidden="true"
-                    style={{ clipPath: tabClip }}
-                    className="tab-clip-overlay pointer-events-none absolute inset-0 inline-flex items-center bg-[#14181D] p-1 text-white"
+                    ref={tabsContainerRef}
+                    className="relative inline-flex items-center p-1"
                   >
                     {(
                       [
@@ -867,229 +894,267 @@ export default function App() {
                         { id: "sql", label: "SQL-отчёт", Icon: Code2 },
                       ] as const
                     ).map(({ id, label, Icon }) => (
-                      <span
+                      <button
                         key={id}
-                        className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold text-white"
+                        ref={(el) => {
+                          tabButtonRefs.current[id] = el;
+                        }}
+                        type="button"
+                        onClick={() => setActiveTab(id)}
+                        className="btn-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-bold text-[#5C636E] hover:text-[#101316]"
                       >
                         <Icon className="h-3.5 w-3.5" />
                         {label}
-                      </span>
+                      </button>
                     ))}
+
+                    {/* Clipped active-state duplicate synced in one compositor pass */}
+                    <div
+                      aria-hidden="true"
+                      style={{ clipPath: tabClip }}
+                      className="tab-clip-overlay pointer-events-none absolute inset-0 inline-flex items-center bg-[#101316] p-1 text-[#F4F1EA]"
+                    >
+                      {(
+                        [
+                          {
+                            id: "sales",
+                            label: `Продажи и FIFO (${data.sales.length})`,
+                            Icon: Layers,
+                          },
+                          {
+                            id: "purchases",
+                            label: `Поступления (${data.purchases.length})`,
+                            Icon: Database,
+                          },
+                          { id: "sql", label: "SQL-отчёт", Icon: Code2 },
+                        ] as const
+                      ).map(({ id, label, Icon }) => (
+                        <span
+                          key={id}
+                          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-bold text-[#F4F1EA]"
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                          {label}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
-                <span className="text-xs text-[#5C636E]">
+                <span className="text-xs text-[#646B75]">
                   {activeTab === "sales" && "Нажмите на продажу для расшифровки партий и формулы"}
                   {activeTab === "purchases" && "Закупочные партии за выбранный период"}
                   {activeTab === "sql" && `Прямой результат запроса ${data.sql_report.path}`}
                 </span>
               </div>
 
-              {activeTab === "sales" && (
-                <div key="tab-sales" className="tab-panel-enter overflow-x-auto">
-                  {data.sales.length === 0 ? (
-                    <div className="px-6 py-10 text-center text-sm text-[#5C636E]">
-                      За выбранный период продаж нет. Измените фильтр или добавьте новую продажу.
-                    </div>
-                  ) : (
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-[#EFECE4] bg-[#FAF9F5] text-[11px] font-semibold uppercase tracking-wider text-[#5C636E]">
-                          <th className="px-5 py-2.5">Дата</th>
-                          <th className="px-3 py-2.5">Площадка</th>
-                          <th className="px-3 py-2.5">Товар</th>
-                          <th className="px-3 py-2.5 text-right">Кол-во × Цена</th>
-                          <th className="px-3 py-2.5 text-right">Выручка</th>
-                          <th className="px-3 py-2.5">Списание FIFO</th>
-                          <th className="px-3 py-2.5 text-right">Расходы МП</th>
-                          <th className="px-5 py-2.5 text-right">Прибыль</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#EFECE4]">
-                        {data.sales.map((sale) => (
-                          <tr
-                            key={sale.id}
-                            onClick={() => setDrilldown({ kind: "sale", saleId: sale.id })}
-                            className="group cursor-pointer transition-colors duration-150 hover:bg-[#FAF9F5]"
-                          >
-                            <td className="num whitespace-nowrap px-5 py-3.5 font-medium">
-                              {formatShortDate(sale.sale_date)}
-                            </td>
-                            <td className="whitespace-nowrap px-3 py-3.5">
-                              <span
-                                className={`inline-block rounded px-2 py-0.5 text-[11px] font-bold ${
-                                  sale.marketplace_code === "ozon"
-                                    ? "bg-[#005BFF]/10 text-[#005BFF]"
-                                    : "bg-[#921B7E]/10 text-[#921B7E]"
-                                }`}
-                              >
-                                {sale.marketplace_name}
-                              </span>
-                            </td>
-                            <td className="whitespace-nowrap px-3 py-3.5 font-semibold text-[#14181D]">
-                              {sale.product_name}
-                            </td>
-                            <td className="num whitespace-nowrap px-3 py-3.5 text-right text-[#5C636E]">
-                              {sale.qty} × {formatRub(sale.unit_price)}
-                            </td>
-                            <td className="num whitespace-nowrap px-3 py-3.5 text-right font-semibold">
-                              {formatRub(sale.revenue)}
-                            </td>
-                            <td className="px-3 py-3.5">
-                              <div className="num whitespace-nowrap font-semibold text-[#14181D]">
-                                {formatRub(sale.cogs)}
-                              </div>
-                              <div className="mt-0.5 text-[11px] text-[#5C636E]">
-                                {sale.fifo_formula}
-                              </div>
-                            </td>
-                            <td className="num whitespace-nowrap px-3 py-3.5 text-right">
-                              <div className="font-semibold text-[#B5402B]">
-                                {formatRub(sale.expenses_total)}
-                              </div>
-                              <div className="text-[10px] text-[#5C636E]">
-                                {sale.commission}/{sale.logistics}/{sale.ads}
-                              </div>
-                            </td>
-                            <td className="num whitespace-nowrap px-5 py-3.5 text-right">
-                              <div className="flex items-center justify-end gap-1.5">
-                                <div>
-                                  <div
-                                    className={`font-bold ${
-                                      sale.net_profit >= 0 ? "text-[#0F6B4A]" : "text-[#B5402B]"
-                                    }`}
-                                  >
-                                    {formatRub(sale.net_profit)}
-                                  </div>
-                                  <div className="text-[11px] text-[#5C636E]">
-                                    {formatPct(sale.margin_pct)}
-                                  </div>
-                                </div>
-                                <ChevronRight className="row-hover-chevron h-3.5 w-3.5 text-[#9AA0A8]" />
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  )}
-                </div>
-              )}
-
-              {activeTab === "purchases" && (
-                <div key="tab-purchases" className="tab-panel-enter overflow-x-auto">
-                  {data.purchases.length === 0 ? (
-                    <div className="px-6 py-10 text-center text-sm text-[#5C636E]">
-                      Поступлений за выбранный период нет.
-                    </div>
-                  ) : (
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-[#EFECE4] bg-[#FAF9F5] text-[11px] font-semibold uppercase tracking-wider text-[#5C636E]">
-                          <th className="px-5 py-2.5">Партия</th>
-                          <th className="px-3 py-2.5">Дата</th>
-                          <th className="px-3 py-2.5">Товар</th>
-                          <th className="px-3 py-2.5 text-right">Поступило</th>
-                          <th className="px-3 py-2.5 text-right">Цена закупки</th>
-                          <th className="px-3 py-2.5 text-right">Сумма партии</th>
-                          <th className="px-3 py-2.5 text-right">Списано FIFO</th>
-                          <th className="px-5 py-2.5 text-right">Остаток</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#EFECE4]">
-                        {data.purchases.map((b) => (
-                          <tr key={b.id} className="hover:bg-[#FAF9F5]">
-                            <td className="num whitespace-nowrap px-5 py-3 font-semibold text-[#5C636E]">
-                              #{b.id}
-                            </td>
-                            <td className="num whitespace-nowrap px-3 py-3">
-                              {formatShortDate(b.purchase_date)}
-                            </td>
-                            <td className="whitespace-nowrap px-3 py-3 font-semibold text-[#14181D]">
-                              {b.product_name}
-                            </td>
-                            <td className="num whitespace-nowrap px-3 py-3 text-right">
-                              {b.initial_qty} шт
-                            </td>
-                            <td className="num whitespace-nowrap px-3 py-3 text-right">
-                              {formatRub(b.unit_cost)}
-                            </td>
-                            <td className="num whitespace-nowrap px-3 py-3 text-right font-semibold">
-                              {formatRub(b.batch_total_cost)}
-                            </td>
-                            <td className="num whitespace-nowrap px-3 py-3 text-right text-[#5C636E]">
-                              {b.allocated_qty} шт
-                            </td>
-                            <td className="num whitespace-nowrap px-5 py-3 text-right font-semibold text-[#2C4D75]">
-                              {b.remaining_qty} шт ({formatRub(b.remaining_value)})
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  )}
-                </div>
-              )}
-
-              {activeTab === "sql" && (
-                <div
-                  key="tab-sql"
-                  className="tab-panel-enter grid grid-cols-1 gap-6 p-5 lg:grid-cols-12"
-                >
-                  <div className="lg:col-span-6">
-                    <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#5C636E]">
-                      Запрос ({data.sql_report.path})
-                    </div>
-                    <pre className="num max-h-[420px] overflow-auto rounded-md border border-[#E3DFD5] bg-[#14181D] p-4 text-[11px] leading-relaxed text-[#E9E6DD]">
-                      {data.sql_report.sql}
-                    </pre>
-                  </div>
-                  <div className="lg:col-span-6">
-                    <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#5C636E]">
-                      Результат выполнения ({data.sql_report.rows.length} строк)
-                    </div>
-                    <div className="overflow-x-auto rounded-md border border-[#E3DFD5]">
+              <div className="border-x border-b border-[#DED9CE] bg-[#FBF9F5]">
+                {activeTab === "sales" && (
+                  <div key="tab-sales" className="tab-panel-enter overflow-x-auto">
+                    {data.sales.length === 0 ? (
+                      <div className="px-6 py-10 text-center text-sm text-[#5C636E]">
+                        За выбранный период продаж нет. Измените фильтр или добавьте новую продажу.
+                      </div>
+                    ) : (
                       <table className="w-full text-left text-xs">
                         <thead>
-                          <tr className="border-b border-[#EFECE4] bg-[#FAF9F5] text-[11px] font-semibold text-[#5C636E]">
-                            <th className="px-3 py-2">МП</th>
-                            <th className="px-3 py-2">Товар</th>
-                            <th className="px-3 py-2 text-right">Выручка</th>
-                            <th className="px-3 py-2 text-right">COGS</th>
-                            <th className="px-3 py-2 text-right">Расходы</th>
-                            <th className="px-3 py-2 text-right">Прибыль</th>
+                          <tr className="border-b border-[#DED9CE] bg-[#EFECE3]/70 text-[10px] font-bold uppercase tracking-[0.1em] text-[#5C636E]">
+                            <th className="px-5 py-2.5">Дата</th>
+                            <th className="px-3 py-2.5">Площадка</th>
+                            <th className="px-3 py-2.5">Товар</th>
+                            <th className="px-3 py-2.5 text-right">Кол-во × Цена</th>
+                            <th className="px-3 py-2.5 text-right">Выручка</th>
+                            <th className="px-3 py-2.5">Списание FIFO</th>
+                            <th className="px-3 py-2.5 text-right">Расходы МП</th>
+                            <th className="px-5 py-2.5 text-right">Прибыль</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EFECE4]">
-                          {data.sql_report.rows.map((r) => (
-                            <tr key={`${r.marketplace_code}-${r.product_id}`}>
-                              <td className="whitespace-nowrap px-3 py-2 font-semibold">
-                                {r.marketplace_name}
+                        <tbody className="divide-y divide-[#E7E3D9]">
+                          {data.sales.map((sale) => (
+                            <tr
+                              key={sale.id}
+                              onClick={() => setDrilldown({ kind: "sale", saleId: sale.id })}
+                              className="group cursor-pointer transition-colors duration-150 hover:bg-[#F3EFE6]"
+                            >
+                              <td className="num whitespace-nowrap px-5 py-3.5 font-medium">
+                                {formatShortDate(sale.sale_date)}
                               </td>
-                              <td className="whitespace-nowrap px-3 py-2">{r.product_name}</td>
-                              <td className="num whitespace-nowrap px-3 py-2 text-right">
-                                {formatRub(r.revenue)}
+                              <td className="whitespace-nowrap px-3 py-3.5">
+                                <span
+                                  className={`inline-block rounded px-2 py-0.5 text-[11px] font-bold ${
+                                    sale.marketplace_code === "ozon"
+                                      ? "bg-[#005BFF]/10 text-[#005BFF]"
+                                      : "bg-[#921B7E]/10 text-[#921B7E]"
+                                  }`}
+                                >
+                                  {sale.marketplace_name}
+                                </span>
                               </td>
-                              <td className="num whitespace-nowrap px-3 py-2 text-right">
-                                {formatRub(r.cogs)}
+                              <td className="whitespace-nowrap px-3 py-3.5 font-semibold text-[#101316]">
+                                {sale.product_name}
                               </td>
-                              <td className="num whitespace-nowrap px-3 py-2 text-right text-[#B5402B]">
-                                {formatRub(r.expenses_total)}
+                              <td className="num whitespace-nowrap px-3 py-3.5 text-right text-[#5C636E]">
+                                {sale.qty} × {formatRub(sale.unit_price)}
                               </td>
-                              <td
-                                className={`num whitespace-nowrap px-3 py-2 text-right font-bold ${
-                                  r.net_profit >= 0 ? "text-[#0F6B4A]" : "text-[#B5402B]"
-                                }`}
-                              >
-                                {formatRub(r.net_profit)}
+                              <td className="num whitespace-nowrap px-3 py-3.5 text-right font-semibold">
+                                {formatRub(sale.revenue)}
+                              </td>
+                              <td className="px-3 py-3.5">
+                                <div className="num whitespace-nowrap font-semibold text-[#101316]">
+                                  {formatRub(sale.cogs)}
+                                </div>
+                                <div className="mt-0.5 text-[11px] text-[#5C636E]">
+                                  {sale.fifo_formula}
+                                </div>
+                              </td>
+                              <td className="num whitespace-nowrap px-3 py-3.5 text-right">
+                                <div className="font-semibold text-[#B83E28]">
+                                  {formatRub(sale.expenses_total)}
+                                </div>
+                                <div className="text-[10px] text-[#5C636E]">
+                                  {sale.commission}/{sale.logistics}/{sale.ads}
+                                </div>
+                              </td>
+                              <td className="num whitespace-nowrap px-5 py-3.5 text-right">
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <div>
+                                    <div
+                                      className={`font-bold ${
+                                        sale.net_profit >= 0 ? "text-[#0E6B47]" : "text-[#B83E28]"
+                                      }`}
+                                    >
+                                      {formatRub(sale.net_profit)}
+                                    </div>
+                                    <div className="text-[11px] text-[#5C636E]">
+                                      {formatPct(sale.margin_pct)}
+                                    </div>
+                                  </div>
+                                  <ChevronRight className="row-hover-chevron h-3.5 w-3.5 text-[#9AA0A8]" />
+                                </div>
                               </td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
+                    )}
+                  </div>
+                )}
+
+                {activeTab === "purchases" && (
+                  <div key="tab-purchases" className="tab-panel-enter overflow-x-auto">
+                    {data.purchases.length === 0 ? (
+                      <div className="px-6 py-10 text-center text-sm text-[#5C636E]">
+                        Поступлений за выбранный период нет.
+                      </div>
+                    ) : (
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-[#DED9CE] bg-[#EFECE3]/70 text-[10px] font-bold uppercase tracking-[0.1em] text-[#5C636E]">
+                            <th className="px-5 py-2.5">Партия</th>
+                            <th className="px-3 py-2.5">Дата</th>
+                            <th className="px-3 py-2.5">Товар</th>
+                            <th className="px-3 py-2.5 text-right">Поступило</th>
+                            <th className="px-3 py-2.5 text-right">Цена закупки</th>
+                            <th className="px-3 py-2.5 text-right">Сумма партии</th>
+                            <th className="px-3 py-2.5 text-right">Списано FIFO</th>
+                            <th className="px-5 py-2.5 text-right">Остаток</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E7E3D9]">
+                          {data.purchases.map((b) => (
+                            <tr key={b.id} className="hover:bg-[#F3EFE6]">
+                              <td className="num whitespace-nowrap px-5 py-3 font-semibold text-[#5C636E]">
+                                #{b.id}
+                              </td>
+                              <td className="num whitespace-nowrap px-3 py-3">
+                                {formatShortDate(b.purchase_date)}
+                              </td>
+                              <td className="whitespace-nowrap px-3 py-3 font-semibold text-[#101316]">
+                                {b.product_name}
+                              </td>
+                              <td className="num whitespace-nowrap px-3 py-3 text-right">
+                                {b.initial_qty} шт
+                              </td>
+                              <td className="num whitespace-nowrap px-3 py-3 text-right">
+                                {formatRub(b.unit_cost)}
+                              </td>
+                              <td className="num whitespace-nowrap px-3 py-3 text-right font-semibold">
+                                {formatRub(b.batch_total_cost)}
+                              </td>
+                              <td className="num whitespace-nowrap px-3 py-3 text-right text-[#5C636E]">
+                                {b.allocated_qty} шт
+                              </td>
+                              <td className="num whitespace-nowrap px-5 py-3 text-right font-semibold text-[#234A78]">
+                                {b.remaining_qty} шт ({formatRub(b.remaining_value)})
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    )}
+                  </div>
+                )}
+
+                {activeTab === "sql" && (
+                  <div
+                    key="tab-sql"
+                    className="tab-panel-enter grid grid-cols-1 gap-6 p-5 lg:grid-cols-12"
+                  >
+                    <div className="lg:col-span-6">
+                      <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#5C636E]">
+                        Запрос ({data.sql_report.path})
+                      </div>
+                      <pre className="num max-h-[420px] overflow-auto rounded-md border border-[#222831] bg-[#101316] p-4 text-[11px] leading-relaxed text-[#EBE7DE]">
+                        {data.sql_report.sql}
+                      </pre>
+                    </div>
+                    <div className="lg:col-span-6">
+                      <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#5C636E]">
+                        Результат выполнения ({data.sql_report.rows.length} строк)
+                      </div>
+                      <div className="overflow-x-auto rounded-md border border-[#DED9CE] bg-white">
+                        <table className="w-full text-left text-xs">
+                          <thead>
+                            <tr className="border-b border-[#DED9CE] bg-[#EFECE3]/70 text-[10px] font-bold uppercase tracking-[0.08em] text-[#5C636E]">
+                              <th className="px-3 py-2">МП</th>
+                              <th className="px-3 py-2">Товар</th>
+                              <th className="px-3 py-2 text-right">Выручка</th>
+                              <th className="px-3 py-2 text-right">COGS</th>
+                              <th className="px-3 py-2 text-right">Расходы</th>
+                              <th className="px-3 py-2 text-right">Прибыль</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E7E3D9]">
+                            {data.sql_report.rows.map((r) => (
+                              <tr key={`${r.marketplace_code}-${r.product_id}`}>
+                                <td className="whitespace-nowrap px-3 py-2 font-semibold">
+                                  {r.marketplace_name}
+                                </td>
+                                <td className="whitespace-nowrap px-3 py-2">{r.product_name}</td>
+                                <td className="num whitespace-nowrap px-3 py-2 text-right">
+                                  {formatRub(r.revenue)}
+                                </td>
+                                <td className="num whitespace-nowrap px-3 py-2 text-right">
+                                  {formatRub(r.cogs)}
+                                </td>
+                                <td className="num whitespace-nowrap px-3 py-2 text-right text-[#B83E28]">
+                                  {formatRub(r.expenses_total)}
+                                </td>
+                                <td
+                                  className={`num whitespace-nowrap px-3 py-2 text-right font-bold ${
+                                    r.net_profit >= 0 ? "text-[#0E6B47]" : "text-[#B83E28]"
+                                  }`}
+                                >
+                                  {formatRub(r.net_profit)}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </section>
           </>
         ) : null}
@@ -1101,14 +1166,14 @@ export default function App() {
           <div
             role="status"
             data-visible={toastVisible}
-            className="toast-shell pointer-events-auto flex items-center gap-3 rounded-lg border border-[#B7DEC9] bg-[#14181D] px-4 py-3 text-xs font-medium text-[#F6F5F0] shadow-xl"
+            className="toast-shell pointer-events-auto flex items-center gap-3 rounded-lg border border-[#2B323D] bg-[#101316] px-4 py-3 text-xs font-medium text-[#F4F1EA] shadow-2xl"
           >
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#4ADE80]" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#5CE0A4]" />
             <span>{toast}</span>
             <button
               type="button"
               onClick={() => setToastVisible(false)}
-              className="ml-1 shrink-0 text-[11px] font-bold text-[#9AA0A8] hover:text-white"
+              className="ml-1 shrink-0 text-[11px] font-bold text-[#8A93A0] hover:text-white"
             >
               OK
             </button>
