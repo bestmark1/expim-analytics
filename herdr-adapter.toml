@@ -1,0 +1,35 @@
+schema_version = 1
+
+[project]
+tenant = "expim_analytics"
+title = "EXPIM Management Analytics Prototype"
+default_branch = "main"
+
+[gate]
+command = ["uv", "run", "python", "scripts/verify.py"]
+timeout_seconds = 180
+
+[[resources]]
+name = "workcopy_expim_analytics"
+kind = "workcopy"
+exclusive = true
+
+[[surfaces]]
+id = "backend_and_sql"
+title = "Бэкенд, FIFO-движок, SQL-отчётность и тесты"
+paths = ["backend/**", "sql/**", "tests/**", "pyproject.toml"]
+checks = [["uv", "run", "python", "scripts/verify.py"]]
+resources = ["workcopy_expim_analytics"]
+
+[[surfaces]]
+id = "frontend_ui"
+title = "Веб-интерфейс управленческой аналитики (React + Tailwind)"
+paths = ["frontend/**"]
+checks = [["bun", "run", "--cwd", "frontend", "build"]]
+resources = ["workcopy_expim_analytics"]
+
+[[surfaces]]
+id = "docs_and_context"
+title = "Архитектура (Задание №1), эксплуатация (Задание №3) и контекстный слой"
+paths = ["docs/**", "README.md", "MAP.md", "GLOSSARY.md", "AGENTS.md", "BACKLOG.md", "HANDOFF.md"]
+checks = [["uv", "run", "python", "scripts/verify.py"]]

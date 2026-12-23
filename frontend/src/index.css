@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  /* Emil Kowalski /animate exact curve tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #f6f5f0;
+    color: #14181d;
+  }
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Recipe: Button press (160ms ease-out, compositor-only) */
+.btn-press {
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Hover affordance gated to fine pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  .row-hover-chevron {
+    transition:
+      transform 180ms var(--ease-out),
+      color 180ms var(--ease-out);
+  }
+  .group:hover .row-hover-chevron {
+    transform: translateX(3px);
+    color: #14181d;
+  }
+}
+
+/* Recipe: Staggered section entrance (non-uniform delays: 0ms, 50ms, 90ms) */
+@keyframes sectionReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-section {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: sectionReveal 300ms var(--ease-out) forwards;
+}
+
+.reveal-delay-1 {
+  animation-delay: 50ms;
+}
+
+.reveal-delay-2 {
+  animation-delay: 90ms;
+}
+
+/* Recipe: Drawer + backdrop with symmetric enter & exit transitions */
+.drawer-backdrop {
+  opacity: 0;
+  transition: opacity 240ms var(--ease-out);
+}
+
+.drawer-backdrop[data-open="true"] {
+  opacity: 1;
+}
+
+.drawer-panel {
+  transform: translateX(100%);
+  transition: transform 320ms var(--ease-drawer);
+}
+
+.drawer-panel[data-open="true"] {
+  transform: translateX(0);
+}
+
+/* Recipe: Sonner-style interruptible Toast (fixed bottom-right, zero layout shift) */
+.toast-shell {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 320ms ease,
+    transform 320ms ease;
+}
+
+.toast-shell[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Recipe: Tab indicator with clip-path color sync */
+.tab-clip-overlay {
+  transition: clip-path 240ms var(--ease-in-out);
+}
+
+/* Subtle tab content entrance */
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tab-panel-enter {
+  animation: tabFadeIn 180ms var(--ease-out) both;
+}
+
+/* Compositor-only progress fill */
+.bar-scale {
+  transform-origin: left center;
+  transition: transform 280ms var(--ease-out);
+}
+
+/* Reduced motion ships alongside motion: drop movement, retain gentle opacity */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .drawer-panel {
+    transform: none;
+    opacity: 0;
+    transition: opacity 180ms var(--ease-out);
+  }
+  .drawer-panel[data-open="true"] {
+    opacity: 1;
+  }
+  .toast-shell {
+    transform: none;
+  }
+  .tab-clip-overlay,
+  .bar-scale {
+    transition: none;
+  }
+  .tab-panel-enter {
+    animation: none;
+  }
+  .btn-press:active:not(:disabled),
+  .group:hover .row-hover-chevron {
+    transform: none;
+  }
+}
